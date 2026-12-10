@@ -1,172 +1,91 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#081b2b">
-<meta name="description" content="Mon Budget — suivi simple et lisible de votre budget mensuel.">
-<link rel="manifest" href="./manifest.webmanifest">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b4d"><meta name="description" content="Mon Budget — suivi personnel mensuel et hebdomadaire">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
 <title>Mon Budget</title>
-<style>
-:root{--bg:#071725;--panel:#10283a;--panel2:#142f43;--line:#24465b;--text:#f2f8fb;--muted:#a9bfcc;--teal:#36d6c3;--teal2:#9af3e8;--danger:#ff8c91;--ok:#70e0b0;--shadow:0 12px 30px #020b1280}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#071725,#0a2031 55%,#071725);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:18px 16px 100px}
-header{display:flex;align-items:center;justify-content:space-between;margin:5px 0 22px}.brand{display:flex;gap:11px;align-items:center}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#66eddd,#16a99f);display:grid;place-items:center;color:#06212b;font-weight:900;font-size:21px;box-shadow:0 5px 18px #25c9b544}.brand h1{font-size:21px;margin:0;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:12px}.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);width:42px;height:42px;border-radius:14px;font-size:19px}
-h2{font-size:19px;margin:24px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}
-.hero{background:linear-gradient(145deg,#123b4c,#102b40 70%);border:1px solid #286276;border-radius:24px;padding:21px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-75px;top:-95px;background:#42dfd31c}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--teal2);font-weight:700}.amount{font-size:clamp(35px,9vw,48px);font-weight:800;letter-spacing:-1.5px;margin:5px 0 2px}.hero p{margin:0;color:#c0d5df;font-size:13px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:12px}.stat{background:#10283a;border:1px solid var(--line);border-radius:18px;padding:15px;min-width:0}.stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:21px;font-weight:750;margin-top:4px;overflow-wrap:anywhere}.teal{color:var(--teal2)}.negative{color:var(--danger)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:16px;margin-top:13px;box-shadow:0 7px 20px #020b1233}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input,.field select{width:100%;border:1px solid #31546a;border-radius:12px;padding:12px;background:#091e2d;color:var(--text);outline:none}.field input:focus{border-color:var(--teal);box-shadow:0 0 0 3px #36d6c322}
-.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--teal);color:#06232b;font-weight:750}.btn.secondary{background:#1b4055;color:var(--text);border:1px solid #31566a}.btn.danger{background:#482a36;color:#ffd9dc;border:1px solid #78404c}.btn.full{width:100%;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.tabs{position:fixed;bottom:0;left:0;right:0;background:#081a29f2;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-.tabs button{flex:1;max-width:150px;border:0;background:transparent;color:#9eb4c2;padding:7px 3px;border-radius:12px;font-size:11px}.tabs button span{display:block;font-size:19px;margin-bottom:2px}.tabs button.active{background:#15394a;color:var(--teal2)}
-.view{display:none}.view.active{display:block}
-.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #244357}.item:last-child{border-bottom:0;padding-bottom:0}.item:first-child{padding-top:2px}.itemmain{flex:1;min-width:0}.itemname{font-weight:650;overflow-wrap:anywhere}.itemsub{font-size:12px;color:var(--muted)}.itemamount{font-weight:750;white-space:nowrap}.check{width:22px;height:22px;accent-color:var(--teal);flex-shrink:0}.paid{opacity:.62}.paid .itemname{text-decoration:line-through}.empty{padding:18px 4px;color:var(--muted);text-align:center;font-size:14px}
-.progress{height:9px;background:#071b29;border-radius:20px;overflow:hidden;margin-top:9px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,#1fb6ad,#8af0df);border-radius:20px;width:0}
-.badge{font-size:11px;border-radius:30px;padding:4px 8px;background:#163e4d;color:var(--teal2);white-space:nowrap}
-.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
-#lock{position:fixed;inset:0;background:#061521;z-index:20;display:none;align-items:center;justify-content:center;padding:24px}#lock.show{display:flex}.lockbox{width:min(100%,360px);text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px}.lockbox input{text-align:center;font-size:24px;letter-spacing:8px;margin:12px 0}
-.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#d7fff8;color:#06232b;padding:10px 16px;border-radius:30px;font-weight:700;font-size:13px;z-index:30;display:none;box-shadow:var(--shadow)}
-@media(max-width:420px){.app{padding-left:13px;padding-right:13px}.panel{padding:14px}.fieldgrid{gap:9px}.stat{padding:13px}.stat .value{font-size:19px}}
-</style>
 </head>
 <body>
-<div id="lock">
- <div class="lockbox">
-  <div class="logo" style="margin:0 auto 12px">€</div>
-  <h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p>
-  <input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" placeholder="••••••">
-  <button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p>
- </div>
+<div id="lock" class="lock hidden">
+  <div class="lock-card"><div class="logo">€</div><h1>Mon Budget</h1><p>Entre ton code PIN à 6 chiffres</p>
+  <input id="pin-entry" inputmode="numeric" maxlength="6" pattern="[0-9]*" type="password" placeholder="••••••" autocomplete="current-password">
+  <button id="unlock-btn">Déverrouiller</button><small id="lock-msg"></small></div>
 </div>
-<div class="app">
-<header><div class="brand"><div class="logo">€</div><div><h1>Mon Budget</h1><small>Simplement. Chaque mois.</small></div></div><button class="iconbtn" id="settingsShortcut" aria-label="Paramètres">⚙</button></header>
-
-<section id="dashboard" class="view active">
- <div class="hero"><div class="eyebrow">Budget disponible</div><div class="amount" id="remaining">0,00 €</div><p>Après prélèvements — les cases cochées servent uniquement au suivi.</p></div>
- <div class="stats">
-  <div class="stat"><div class="label">Dépenses enregistrées</div><div class="value" id="spent">0,00 €</div></div>
-  <div class="stat"><div class="label">Objectif fin de mois</div><div class="value teal" id="goalDisplay">—</div></div>
-  <div class="stat"><div class="label">Enveloppe hebdomadaire</div><div class="value" id="weeklyDisplay">—</div></div>
-  <div class="stat"><div class="label">Compte plaisirs / semaine</div><div class="value" id="pleasureDisplay">—</div></div>
- </div>
- <h2>Vue du mois</h2>
- <div class="panel">
-  <div class="row"><h3>Budget consommé</h3><span class="badge" id="percent">0 %</span></div>
-  <div class="progress"><i id="progressBar"></i></div>
-  <div class="row small muted" style="margin-top:8px"><span id="spentCaption">0 € dépensé</span><span id="availableCaption">0 € disponible</span></div>
- </div>
- <div class="panel">
-  <div class="row"><h3>À retenir</h3><span class="badge">Ce mois-ci</span></div>
-  <p class="small muted" style="margin:0">Le budget disponible est le montant que tu saisis après tes prélèvements. Les prélèvements cochés ne sont jamais déduits une seconde fois. Seules les dépenses ajoutées ici diminuent le disponible.</p>
+<header><div><div class="eyebrow">TON ARGENT, TON CONTRÔLE</div><h1>Mon Budget</h1></div><button class="icon-btn" id="settings-open" aria-label="Réglages">⚙</button></header>
+<main>
+<div id="home-view">
+<section class="monthbar card"><button id="prev-month" class="round">‹</button><div><strong id="month-label">Décembre 2026</strong><small>Vue mensuelle</small></div><button id="next-month" class="round">›</button></section>
+<section class="hero card">
+  <div class="eyebrow light">DISPONIBLE CE MOIS-CI</div><div class="balance" id="monthly-left">À renseigner</div>
+  <div class="subline">Budget de départ : <span id="monthly-start">À renseigner</span></div>
+  <div class="progress"><span id="monthly-progress"></span></div>
+  <div class="hero-foot"><span>Dépensé</span><strong id="monthly-spent">0,00 €</strong></div>
+</section>
+<div class="stat-grid">
+  <section class="stat card blue"><div class="stat-icon">▦</div><small>RESTE SEMAINE</small><strong id="weekly-left">À renseigner</strong><span>sur <b id="weekly-limit">À renseigner</b></span></section>
+  <section class="stat card purple"><div class="stat-icon">♡</div><small>COMPTE PLAISIRS</small><strong id="pleasure-total">À renseigner</strong><span>Mis de côté ce mois</span></section>
+</div>
+<section class="card section weekly-section">
+ <div class="section-head"><h2>Dépenses semaine par semaine</h2><span class="pill">Vue du mois</span></div>
+ <p class="muted">Les semaines commencent le lundi. Chaque ligne calcule automatiquement les dépenses et le montant restant sur ton budget hebdomadaire.</p>
+ <div id="weekly-breakdown" class="weekly-breakdown"></div>
+</section>
+<section class="card section">
+ <div class="section-head"><h2>Ajouter une dépense</h2><span class="pill">Saisie rapide</span></div>
+ <form id="expense-form" class="form-grid">
+  <label class="wide">Détail<input id="expense-name" required maxlength="60" placeholder="Ex. Courses, carburant…"></label>
+  <label>Montant (€)<input id="expense-amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label>
+  <label>Date<input id="expense-date" type="date" required></label>
+  <button class="primary wide" type="submit">＋ Ajouter la dépense</button>
+ </form>
+</section>
+<section class="card section">
+ <div class="section-head"><h2>Dépenses du mois</h2><span class="count" id="expense-count">0</span></div>
+ <div id="expense-list" class="list-empty">Aucune dépense enregistrée.</div>
+</section>
+<section class="card section">
+ <div class="section-head"><h2>Compte plaisirs</h2><span class="pill purple-pill">Épargne séparée</span></div>
+ <p class="muted">Renseigne le montant de tes transferts. Ils sont suivis séparément du budget hebdomadaire.</p>
+ <div class="inline-form"><label>Montant du transfert (€)<input id="pleasure-amount" type="number" min="0" step="0.01" placeholder="À renseigner"></label><button id="add-pleasure" class="secondary">＋ Enregistrer</button></div>
+ <div id="pleasure-list" class="simple-list"></div>
+</section>
+<section class="card section">
+ <div class="section-head"><h2>Objectif de fin de mois</h2><span class="pill green-pill">À définir</span></div>
+ <div class="goal-line"><div><strong id="goal-status">Objectif à atteindre</strong><small id="goal-detail">Renseigne ton objectif dans les réglages.</small></div><div class="goal-ring" id="goal-ring">0%</div></div>
+</section>
+<section class="card section">
+ <div class="section-head"><h2>Réglages du mois</h2><span class="muted">Modifiables</span></div>
+ <div class="form-grid">
+  <label>Budget mensuel de départ (€)<input id="setting-monthly" type="number" min="0" step="0.01"></label>
+  <label>Budget par semaine (€)<input id="setting-weekly" type="number" min="0" step="0.01"></label>
+  <label>Transfert plaisirs (€)<input id="setting-pleasure" type="number" min="0" step="0.01"></label>
+  <label>Objectif fin de mois (€)<input id="setting-goal" type="number" min="0" step="0.01"></label>
+  <div class="pin-setting wide"><label class="pin-toggle"><input id="pin-enabled" type="checkbox"><span>Verrouiller l’application avec le code PIN</span></label><small class="muted">Désactiver le verrouillage ne supprime pas le code utilisé pour chiffrer les sauvegardes.</small></div>
+  <div class="pin-setting wide"><label class="pin-toggle"><input id="backup-reminder-enabled" type="checkbox"><span>Activer les notifications de rappel de sauvegarde</span></label><div class="form-grid reminder-options"><label>Fréquence<select id="backup-reminder-frequency"><option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option></select></label><label id="reminder-weekday-wrap">Jour de la semaine<select id="backup-reminder-weekday"><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option></select></label><label id="reminder-monthday-wrap" hidden>Jour du mois<select id="backup-reminder-monthday"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option></select></label><label>Heure du rappel<input id="backup-reminder-time" type="time" value="09:00"></label></div><small id="notification-status" class="muted">Autorise les notifications lorsque ton Samsung le demande. Le rappel automatique nécessite que l’application soit ouverte à l’heure prévue ou après.</small></div>
+  <button id="save-settings" class="primary wide">Enregistrer les réglages</button>
  </div>
 </section>
-
-<section id="month" class="view">
- <h2>Paramètres du mois</h2>
- <div class="panel">
-  <div class="fieldgrid">
-   <div class="field"><label for="monthName">Mois</label><input id="monthName" type="month"></div>
-   <div class="field"><label for="startBudget">Budget disponible (€)</label><input id="startBudget" type="number" min="0" step="0.01" placeholder="Ex. 1197"></div>
-   <div class="field"><label for="weekly">Enveloppe par semaine (€)</label><input id="weekly" type="number" min="0" step="0.01" placeholder="Ex. 174"></div>
-   <div class="field"><label for="pleasure">Compte plaisirs / semaine (€)</label><input id="pleasure" type="number" min="0" step="0.01" placeholder="Ex. 50"></div>
-   <div class="field"><label for="goal">Objectif restant fin de mois (€)</label><input id="goal" type="number" min="0" step="0.01" placeholder="Ex. 300"></div>
-  </div>
-  <button class="btn full" id="saveMonth">Enregistrer le mois</button>
- </div>
- <h2>Prélèvements à suivre</h2>
- <div class="panel">
-  <div class="fieldgrid">
-   <div class="field"><label for="payName">Nom du prélèvement</label><input id="payName" placeholder="Ex. Assurance"></div>
-   <div class="field"><label for="payAmount">Montant (€)</label><input id="payAmount" type="number" min="0" step="0.01" placeholder="Ex. 45"></div>
-  </div>
-  <button class="btn full" id="addPay">+ Ajouter un prélèvement</button>
-  <div id="paymentsList"></div>
-  <p class="notice">Cocher = payé. Cette liste est un suivi uniquement : aucun montant n'est retiré du budget disponible.</p>
- </div>
-</section>
-
-<section id="expenses" class="view">
- <h2>Mes dépenses</h2>
- <div class="panel">
-  <div class="fieldgrid">
-   <div class="field"><label for="expenseName">Dépense</label><input id="expenseName" placeholder="Ex. Courses"></div>
-   <div class="field"><label for="expenseAmount">Montant (€)</label><input id="expenseAmount" type="number" min="0" step="0.01" placeholder="Ex. 32,50"></div>
-  </div>
-  <button class="btn full" id="addExpense">+ Ajouter une dépense</button>
-  <div id="expensesList"></div>
- </div>
- <div class="panel"><div class="row"><span class="muted">Total des dépenses</span><strong id="expenseTotal">0,00 €</strong></div><div class="row" style="margin-top:8px"><span class="muted">Budget restant</span><strong class="teal" id="expenseRemaining">0,00 €</strong></div></div>
-</section>
-
-<section id="backup" class="view">
- <h2>Sauvegarde et protection</h2>
- <div class="panel">
-  <h3>Sauvegarder mes données</h3><p class="small muted">Enregistre un fichier de sauvegarde sur ton téléphone. Pense à le faire régulièrement.</p>
-  <button class="btn full" id="exportBtn">Exporter ma sauvegarde</button>
-  <div class="field" style="margin-top:12px"><label for="importFile">Restaurer une sauvegarde</label><input id="importFile" type="file" accept="application/json,.json"></div>
- </div>
- <div class="panel">
-  <h3>Protection par code PIN</h3>
-  <label class="row" style="justify-content:flex-start;gap:10px;margin:12px 0"><input type="checkbox" class="check" id="pinEnabled"><span>Demander le code PIN à l'ouverture</span></label>
-  <div id="pinSetup" class="hidden">
-   <div class="field"><label for="newPin">Nouveau code PIN (6 chiffres)</label><input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="6 chiffres"></div>
-   <button class="btn full" id="savePin">Enregistrer le code PIN</button>
-  </div>
-  <p id="pinStatus" class="small muted">Protection désactivée.</p>
-  <p class="notice">Le code PIN est une protection locale simple sur cet appareil, pas un chiffrement des données.</p>
- </div>
- <div class="panel"><h3>Gestion des données</h3><button class="btn secondary full" id="resetBtn">Effacer toutes les données</button><p class="notice">Cette action est définitive. Exporte une sauvegarde avant de l'utiliser.</p></div>
+<section class="card section">
+ <div class="section-head"><h2>Sauvegarde & sécurité</h2><span class="pill">Local</span></div>
+ <p class="muted">Tes données restent sur ce téléphone. Les sauvegardes sont créées localement et chiffrées avec ton code PIN. Aucun compte Google ni service cloud n’est utilisé.</p>
+ <div class="button-stack"><button id="backup" class="primary">⬇ Créer une sauvegarde sur le téléphone</button><label class="file-button">⬆ Restaurer une sauvegarde<input id="restore-file" type="file" accept=".mbak,application/json"></label><button id="change-pin" class="text-btn">Configurer / changer le code PIN</button></div>
+ <small id="backup-last" class="muted">Aucune sauvegarde enregistrée sur cet appareil.</small><small id="backup-msg" class="muted"></small>
 </section>
 </div>
-<nav class="tabs">
- <button class="active" data-view="dashboard"><span>⌂</span>Accueil</button>
- <button data-view="month"><span>▤</span>Mon mois</button>
- <button data-view="expenses"><span>↘</span>Dépenses</button>
- <button data-view="backup"><span>⚙</span>Sauvegarde</button>
-</nav>
-<div class="toast" id="toast"></div>
-<script>
-const KEY='monBudgetClean_v1', PIN_KEY='monBudgetCleanPin_v1', PIN_ON='monBudgetCleanPinEnabled_v1';
-const $=id=>document.getElementById(id);
-const money=n=>(Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
-const blank=()=>({month:new Date().toISOString().slice(0,7),budget:'',weekly:'',pleasure:'',goal:'',payments:[],expenses:[]});
-let data=load();
-function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
-function num(v){return Math.max(0,Number(v)||0)}
-function spent(){return data.expenses.reduce((s,x)=>s+num(x.amount),0)}
-function remaining(){return num(data.budget)-spent()}
-function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
-function render(){
- $('monthName').value=data.month||'';$('startBudget').value=data.budget;$('weekly').value=data.weekly;$('pleasure').value=data.pleasure;$('goal').value=data.goal;
- $('remaining').textContent=money(remaining());$('spent').textContent=money(spent());
- $('goalDisplay').textContent=data.goal===''?'—':money(data.goal);$('weeklyDisplay').textContent=data.weekly===''?'—':money(data.weekly);$('pleasureDisplay').textContent=data.pleasure===''?'—':money(data.pleasure);
- $('percent').textContent=(num(data.budget)?Math.round(spent()/num(data.budget)*100):0)+' %';
- $('progressBar').style.width=Math.min(100,num(data.budget)?spent()/num(data.budget)*100:0)+'%';
- $('spentCaption').textContent=money(spent())+' dépensé';$('availableCaption').textContent=money(remaining())+' disponible';
- $('expenseTotal').textContent=money(spent());$('expenseRemaining').textContent=money(remaining());
- $('paymentsList').innerHTML=data.payments.length?'':'<div class="empty">Aucun prélèvement ajouté pour le moment.</div>';
- data.payments.forEach((p,i)=>{const d=document.createElement('div');d.className='item '+(p.paid?'paid':'');d.innerHTML=`<input class="check" type="checkbox" ${p.paid?'checked':''} aria-label="Prélèvement payé"><div class="itemmain"><div class="itemname"></div><div class="itemsub">${p.paid?'Payé':'À payer'}</div></div><div class="itemamount">${money(p.amount)}</div><button class="iconbtn" style="width:34px;height:34px;font-size:15px" aria-label="Supprimer">×</button>`;d.querySelector('.itemname').textContent=p.name;d.querySelector('input').onchange=e=>{data.payments[i].paid=e.target.checked;save()};d.querySelector('button').onclick=()=>{if(confirm('Supprimer ce prélèvement ?')){data.payments.splice(i,1);save()}};$('paymentsList').appendChild(d)});
- $('expensesList').innerHTML=data.expenses.length?'':'<div class="empty">Aucune dépense enregistrée.</div>';
- data.expenses.forEach((x,i)=>{const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="itemmain"><div class="itemname"></div><div class="itemsub">${x.date||''}</div></div><div class="itemamount">${money(x.amount)}</div><button class="iconbtn" style="width:34px;height:34px;font-size:15px" aria-label="Supprimer">×</button>`;d.querySelector('.itemname').textContent=x.name;d.querySelector('button').onclick=()=>{if(confirm('Supprimer cette dépense ?')){data.expenses.splice(i,1);save()}};$('expensesList').appendChild(d)});
- refreshPin();
-}
-function refreshPin(){const on=localStorage.getItem(PIN_ON)==='1';$('pinEnabled').checked=on;$('pinSetup').classList.toggle('hidden',!on);$('pinStatus').textContent=on?'Protection activée. Le code sera demandé à la prochaine ouverture.':'Protection désactivée.'}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.view));
-function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo(0,0)}
-$('settingsShortcut').onclick=()=>show('backup');
-$('saveMonth').onclick=()=>{data.month=$('monthName').value;data.budget=$('startBudget').value;data.weekly=$('weekly').value;data.pleasure=$('pleasure').value;data.goal=$('goal').value;save();toast('Mois enregistré')};
-$('addPay').onclick=()=>{const name=$('payName').value.trim(),amount=$('payAmount').value;if(!name||amount===''){toast('Indique un nom et un montant');return}data.payments.push({name,amount:num(amount),paid:false});$('payName').value='';$('payAmount').value='';save();toast('Prélèvement ajouté')};
-$('addExpense').onclick=()=>{const name=$('expenseName').value.trim(),amount=$('expenseAmount').value;if(!name||amount===''){toast('Indique une dépense et un montant');return}data.expenses.push({name,amount:num(amount),date:new Date().toLocaleDateString('fr-FR')});$('expenseName').value='';$('expenseAmount').value='';save();toast('Dépense ajoutée')};
-$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({data,pinEnabled:localStorage.getItem(PIN_ON)==='1',pin:localStorage.getItem(PIN_KEY)||''},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mon-budget-sauvegarde.json';a.click();URL.revokeObjectURL(a.href);toast('Sauvegarde exportée')};
-$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.data)throw Error();data={...blank(),...obj.data};if(obj.pin)localStorage.setItem(PIN_KEY,obj.pin);if(obj.pinEnabled)localStorage.setItem(PIN_ON,'1');else localStorage.removeItem(PIN_ON);save();toast('Sauvegarde restaurée')}catch(err){alert('Fichier de sauvegarde invalide.')}e.target.value=''};
-$('pinEnabled').onchange=e=>{if(e.target.checked){$('pinSetup').classList.remove('hidden');$('pinStatus').textContent='Choisis un code PIN à 6 chiffres puis enregistre-le.';e.target.checked=false}else{localStorage.removeItem(PIN_ON);refreshPin();toast('Code PIN désactivé')}};
-$('savePin').onclick=()=>{const p=$('newPin').value;if(!/^\d{6}$/.test(p)){alert('Le code doit contenir exactement 6 chiffres.');return}localStorage.setItem(PIN_KEY,p);localStorage.setItem(PIN_ON,'1');$('newPin').value='';refreshPin();toast('Code PIN activé')};
-$('resetBtn').onclick=()=>{if(confirm('Effacer toutes les données de Mon Budget sur cet appareil ?')){localStorage.removeItem(KEY);localStorage.removeItem(PIN_KEY);localStorage.removeItem(PIN_ON);data=blank();render();toast('Données effacées')}};
-function checkLock(){if(localStorage.getItem(PIN_ON)==='1')$('lock').classList.add('show')}
-$('unlockBtn').onclick=()=>{if($('unlockPin').value===localStorage.getItem(PIN_KEY)){$('lock').classList.remove('show');$('unlockPin').value='';$('lockError').textContent=''}else $('lockError').textContent='Code incorrect.'};
-$('unlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlockBtn').click()});
-render();checkLock();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script>
+<div id="bills-view" class="hidden">
+ <section class="card section">
+  <div class="section-head"><h2>Mes prélèvements</h2><button id="add-bill" class="text-btn">＋ Ajouter</button></div>
+  <p class="muted">Coche chaque prélèvement lorsque tu le souhaites. Ce suivi est indépendant : il ne modifie jamais ton budget ni tes dépenses.</p>
+  <div class="bill-head"><span>Prélèvement</span><span>Montant</span><span aria-label="Case à cocher"></span><span></span></div>
+  <div id="bill-list" class="simple-list"></div>
+ </section>
+</div>
+<footer>Mon Budget · Version vierge · Tes données restent sur ton appareil</footer>
+</main>
+<nav class="bottom-nav"><a href="#top" class="active" data-nav="home">⌂<small>Accueil</small></a><a href="#expense-form" data-nav="expenses">＋<small>Dépenses</small></a><a href="#mes-prelevements" data-nav="bills">☑<small>Mes prélèvements</small></a><a href="#backup" data-nav="backup">♧<small>Sauvegarde</small></a></nav>
+<dialog id="pin-dialog"><form method="dialog" class="dialog-card"><h2>Code PIN</h2><p>Choisis un code à 6 chiffres. Il servira à chiffrer les sauvegardes et à verrouiller l'application sur cet appareil.</p><input id="new-pin" type="password" inputmode="numeric" maxlength="6" placeholder="6 chiffres"><input id="confirm-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Confirmer le code"><div class="dialog-actions"><button value="cancel" class="secondary">Annuler</button><button id="save-pin" value="default" class="primary">Enregistrer</button></div><small id="pin-msg"></small></form></dialog>
+<dialog id="bill-dialog"><form method="dialog" class="dialog-card"><h2>Ajouter un prélèvement</h2><input id="bill-name" placeholder="Nom (ex. Assurance)" maxlength="60"><input id="bill-value" type="number" min="0" step="0.01" placeholder="Montant (€) facultatif"><div class="dialog-actions"><button value="cancel" class="secondary">Annuler</button><button id="bill-create" value="default" class="primary">Ajouter</button></div></form></dialog>
+
+<script src="app.js"></script>
 </body></html>
