@@ -141,3 +141,64 @@ dialog::backdrop{background:#10213acc;backdrop-filter:blur(3px)}
 .bill-amount{font-size:13px;font-weight:700;white-space:nowrap}
 .bill-row input[type=checkbox]{width:20px;height:20px;min-height:20px;justify-self:center;accent-color:#15956c}
 .bill-row .delete{justify-self:end}
+
+/* THEME BLEU NUIT — refonte visuelle uniquement */
+:root{
+ --ink:#e8f0ff;--muted:#9aacc8;--line:#263b5d;--paper:#081326;--white:#101f38;
+ --navy:#07152b;--blue:#4d8dff;--blue-soft:#1a3155;--teal:#39c6b0;
+ --teal-soft:#153b43;--violet:#a58bff;--violet-soft:#30264f;
+ --green:#52d6a0;--green-soft:#173d38;--red:#ff7785;--red-soft:#482630;
+ --shadow:0 12px 30px rgba(0,0,0,.24);--radius:20px;
+ color:var(--ink);background:var(--paper)
+}
+body{background:radial-gradient(ellipse at 10% 0%,rgba(54,116,220,.19),transparent 34rem),#081326}
+header{background:linear-gradient(125deg,#061126 0%,#102b52 58%,#174477 100%)}
+.eyebrow{color:#8ea8ce}.eyebrow.light{color:#d4e5ff}
+main .card{background:#101f38;border-color:#263b5d;box-shadow:0 12px 30px rgba(0,0,0,.24)}
+.monthbar small,.stat span,.muted,.goal-line small{color:#9aacc8}
+.round{background:#1b3152;color:#9fc4ff}
+.hero{background:linear-gradient(135deg,#174b91 0%,#102e59 62%,#091b36 100%);box-shadow:0 14px 28px rgba(0,0,0,.28)}
+.subline,.hero-foot{color:#d4e5ff}
+.progress{background:#ffffff26}
+.progress span{background:linear-gradient(90deg,#48c9e8,#83aaff)}
+.stat-icon{background:#1b3152}
+.stat small{color:#9aacc8}
+.blue .stat-icon{background:#1a3155}.blue .stat-icon,.blue strong{color:#75aaff}
+.purple .stat-icon{background:#30264f}.purple .stat-icon,.purple strong{color:#b4a1ff}
+.pill,.count{background:#1a3155;color:#9fc4ff}
+.purple-pill{background:#30264f;color:#c0b2ff}
+.green-pill{background:#173d38;color:#72e0b2}
+.form-grid label,.inline-form label{color:#b4c4dd}
+input,select{border:1px solid #304768;background:#0b1930;color:#e8f0ff}
+input::placeholder{color:#7186a6}
+input:focus{border-color:#5b9aff;box-shadow:0 0 0 3px #4d8dff2b;background:#10213c}
+.primary{background:linear-gradient(135deg,#438bff,#245fc4);color:#fff;box-shadow:0 5px 13px #245fc43d}
+.secondary,.file-button{background:#1b3152;color:#b9d4ff}
+.text-btn{color:#83b2ff}
+.list-empty{color:#9aacc8;background:#0c1a31;border-color:#304768}
+.expense-row,.simple-row,.bill-row{border-bottom-color:#263b5d}
+.expense-desc small,.simple-row small{color:#9aacc8}
+.expense-price{color:#ff8792}
+.delete{background:#482630;color:#ff9ba5}
+.goal-ring{background:#173d38;color:#72e0b2;border-color:#285c50}
+.bottom-nav{background:rgba(8,19,38,.96);border-top-color:#263b5d;box-shadow:0 -6px 22px #0005}
+.bottom-nav a{color:#8498b8}.bottom-nav a.active{color:#75aaff}
+.lock{background:linear-gradient(135deg,#061126,#174477)}
+.lock-card{background:#101f38;color:#e8f0ff;border:1px solid #304768}
+.lock-card h1{color:#e8f0ff}.lock-card p,.dialog-card p{color:#a9bad4}
+.logo{background:linear-gradient(135deg,#438bff,#174b91)}
+.lock-card button{background:#3479e8;color:#fff}
+.dialog-card{background:#101f38;color:#e8f0ff;border-color:#304768}
+.dialog-card h2{color:#e8f0ff}
+dialog{background:transparent}dialog::backdrop{background:#020817d9}
+.week-row,.pin-setting{background:#0c1a31;border-color:#263b5d}
+.week-top small,.week-bottom{color:#9aacc8}
+.week-spent{color:#9fc4ff}
+.week-track{background:#263b5d}
+.week-track span{background:linear-gradient(90deg,#438bff,#39c6b0)}
+.week-bottom strong{color:#72e0b2}
+.pin-toggle{color:#e8f0ff}
+.pin-toggle input{accent-color:#4d8dff}
+.bill-head{color:#9aacc8;border-bottom-color:#263b5d}
+footer{color:#7186a6}
+@media(prefers-color-scheme:light){/* Le thème bleu nuit reste volontairement fixe. */}
