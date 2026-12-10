@@ -1,0 +1,10 @@
+{
+  "name": "Mon Budget",
+  "short_name": "Mon Budget",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071725",
+  "theme_color": "#081b2b",
+  "description": "Suivi simple de votre budget mensuel"
+}

@@ -1,0 +1,9 @@
+MON BUDGET — INSTALLATION
+1. Sur GitHub, ouvre le dépôt mon-budget.
+2. Fais une sauvegarde/export depuis l'ancienne application si tu as des données (ici, tu as indiqué qu'il n'y en avait pas).
+3. Dans le dépôt, remplace les fichiers à la racine par TOUS les fichiers de cette archive.
+4. Attends la publication GitHub Pages, puis ouvre https://courtayd-blip.github.io/mon-budget/
+5. Sur Android/Chrome, actualise le site. Si l'ancienne version reste affichée, ferme l'application installée et ouvre le site dans Chrome une fois.
+Fonctionnement : le budget disponible est saisi après prélèvements. Les prélèvements sont uniquement cochés comme payés et ne diminuent jamais le budget. Les dépenses enregistrées diminuent le budget restant.
+Le code PIN est facultatif. Pour l'activer : Sauvegarde > Protection par code PIN > cocher puis saisir 6 chiffres et enregistrer. Pour le désactiver : décocher la case.
+Les données sont stockées localement dans le navigateur. Exporte régulièrement une sauvegarde JSON.
