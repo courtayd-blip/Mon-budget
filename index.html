@@ -102,9 +102,9 @@ h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
 <section id="backup" class="view">
  <h2>Sauvegarde et protection</h2>
  <div class="panel">
-  <h3>Sauvegarder mes données</h3><p class="small muted">Enregistre un fichier de sauvegarde sur ton téléphone. Pense à le faire régulièrement.</p>
+  <h3>Sauvegarder mes données</h3><p class="small muted">Enregistre un fichier de sauvegarde sur ton téléphone. La restauration accepte les anciennes sauvegardes .json et les nouvelles .mbak.</p>
   <button class="btn full" id="exportBtn">Exporter ma sauvegarde</button>
-  <div class="field" style="margin-top:12px"><label for="importFile">Restaurer une sauvegarde</label><input id="importFile" type="file" accept="application/json,.json"></div>
+  <div class="field" style="margin-top:12px"><label for="importFile">Restaurer une sauvegarde</label><input id="importFile" type="file" accept="application/json,.json,.mbak"></div>
  </div>
  <div class="panel">
   <h3>Sauvegarde automatique Google Drive</h3>
@@ -220,7 +220,19 @@ $('saveMonth').onclick=()=>{data.month=$('monthName').value;data.budget=$('start
 $('addPay').onclick=()=>{const name=$('payName').value.trim(),amount=$('payAmount').value;if(!name||amount===''){toast('Indique un nom et un montant');return}data.payments.push({name,amount:num(amount),paid:false});$('payName').value='';$('payAmount').value='';save();toast('Prélèvement ajouté')};
 $('addExpense').onclick=()=>{const name=$('expenseName').value.trim(),amount=$('expenseAmount').value;if(!name||amount===''){toast('Indique une dépense et un montant');return}data.expenses.push({name,amount:num(amount),date:new Date().toLocaleDateString('fr-FR'),dateISO:new Date().toISOString().slice(0,10)});$('expenseName').value='';$('expenseAmount').value='';save();toast('Dépense ajoutée')};
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({data,pinEnabled:localStorage.getItem(PIN_ON)==='1',pin:localStorage.getItem(PIN_KEY)||''},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mon-budget-sauvegarde.json';a.click();URL.revokeObjectURL(a.href);toast('Sauvegarde exportée')};
-$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.data)throw Error();data={...blank(),...obj.data};if(obj.pin)localStorage.setItem(PIN_KEY,obj.pin);if(obj.pinEnabled)localStorage.setItem(PIN_ON,'1');else localStorage.removeItem(PIN_ON);save();toast('Sauvegarde restaurée')}catch(err){alert('Fichier de sauvegarde invalide.')}e.target.value=''};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
+ const raw=await f.text();let obj;try{obj=JSON.parse(raw)}catch(parseError){throw new Error('Le fichier ne contient pas une sauvegarde JSON lisible.')} 
+ // Ancien export Mon Budget : {data, pin, pinEnabled}. Certains exports peuvent contenir directement les données.
+ const restored=(obj&&typeof obj==='object'&&obj.data&&typeof obj.data==='object')?obj.data:
+   (obj&&typeof obj==='object'&&obj.budget!==undefined&&Array.isArray(obj.expenses))?obj:null;
+ if(!restored)throw new Error('La structure de cette sauvegarde n’est pas reconnue.');
+ const merged={...blank(),...restored};
+ if(!Array.isArray(merged.expenses)||!Array.isArray(merged.payments))throw new Error('Les listes de dépenses ou de prélèvements sont invalides.');
+ if(!confirm('Restaurer cette sauvegarde ? Les données actuellement affichées dans Mon Budget seront remplacées.')){e.target.value='';return;}
+ data=merged;
+ if(typeof obj.pin==='string'&&obj.pin){localStorage.setItem(PIN_KEY,obj.pin);localStorage.setItem(PIN_ON,obj.pinEnabled?'1':'0');if(!obj.pinEnabled)localStorage.removeItem(PIN_ON)}
+ localStorage.setItem(KEY,JSON.stringify(data));render();scheduleDriveBackup();toast('Ancienne sauvegarde restaurée avec succès');
+ }catch(err){console.error(err);alert('Impossible de restaurer ce fichier : '+err.message)}e.target.value=''};
 $('pinEnabled').onchange=e=>{if(e.target.checked){$('pinSetup').classList.remove('hidden');$('pinStatus').textContent='Choisis un code PIN à 6 chiffres puis enregistre-le.';e.target.checked=false}else{localStorage.removeItem(PIN_ON);refreshPin();toast('Code PIN désactivé')}};
 $('savePin').onclick=()=>{const p=$('newPin').value;if(!/^\d{6}$/.test(p)){alert('Le code doit contenir exactement 6 chiffres.');return}localStorage.setItem(PIN_KEY,p);localStorage.setItem(PIN_ON,'1');$('newPin').value='';refreshPin();toast('Code PIN activé')};
 $('resetBtn').onclick=()=>{if(confirm('Effacer toutes les données de Mon Budget sur cet appareil ?')){localStorage.removeItem(KEY);localStorage.removeItem(PIN_KEY);localStorage.removeItem(PIN_ON);data=blank();render();toast('Données effacées')}};
