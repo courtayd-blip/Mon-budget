@@ -46,6 +46,7 @@ h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
  <div class="field" style="margin-top:10px"><label for="supabaseEmail">Adresse e-mail</label><input id="supabaseEmail" type="email" autocomplete="email" placeholder="Ton adresse e-mail"></div>
  <div class="field" style="margin-top:10px"><label for="supabasePassword">Mot de passe</label><input id="supabasePassword" type="password" autocomplete="current-password" minlength="6" placeholder="6 caractères minimum"></div>
  <div class="actions"><button class="btn" id="supabaseSignIn">Se connecter</button><button class="btn secondary" id="supabaseSignUp">Créer mon compte</button></div>
+ <button class="btn secondary full" id="supabaseResendConfirm">Renvoyer le mail de confirmation</button>
 </div>
 <p id="supabaseAccount" class="small muted hidden"></p>
 <button class="btn secondary full hidden" id="supabaseSignOut">Se déconnecter</button>
@@ -88,6 +89,7 @@ function render(){
 }
 // Sauvegarde automatique Supabase : aucune clé secrète n'est utilisée dans le navigateur.
 const SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
+const SUPABASE_REDIRECT_URL='https://courtayd-blip.github.io/Mon-budget/';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
 const SUPABASE_PENDING_KEY='monBudgetSupabaseBackupPending_v1';
 let supabaseClient=null,supabaseUser=null,supabaseSaveTimer=null,supabaseSaveBusy=false,supabaseHandledUser=null;
@@ -226,12 +228,24 @@ $('supabaseSignUp').onclick=async()=>{
  $('supabaseSignUp').disabled=true;
  try{
   supabaseStatus('Création de ton compte…');
-  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:SUPABASE_REDIRECT_URL}});
   if(error)throw error;
   if(data.session?.user)await handleSupabaseUser(data.session.user);
   else supabaseStatus('Compte créé. Vérifie ta boîte e-mail et confirme ton adresse, puis connecte-toi ici.');
  }catch(e){supabaseStatus('Création impossible : '+e.message)}
  finally{$('supabaseSignUp').disabled=false}
+};
+$('supabaseResendConfirm').onclick=async()=>{
+ const email=$('supabaseEmail').value.trim();
+ if(!email){supabaseStatus('Indique ton adresse e-mail pour renvoyer le message.');return}
+ $('supabaseResendConfirm').disabled=true;
+ try{
+  supabaseStatus('Envoi du nouveau lien de confirmation…');
+  const {error}=await supabaseClient.auth.resend({type:'signup',email,options:{emailRedirectTo:SUPABASE_REDIRECT_URL}});
+  if(error)throw error;
+  supabaseStatus('Nouveau mail envoyé. Ouvre le dernier message reçu et clique sur le lien.');
+ }catch(e){supabaseStatus('Impossible de renvoyer le mail : '+e.message)}
+ finally{$('supabaseResendConfirm').disabled=false}
 };
 $('supabaseSignIn').onclick=async()=>{
  const email=$('supabaseEmail').value.trim(),password=$('supabasePassword').value;
