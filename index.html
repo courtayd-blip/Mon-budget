@@ -47,6 +47,16 @@ h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
   <div class="stat"><div class="label">Reste semaine</div><div class="value teal" id="weekRemaining">—</div></div>
   <div class="stat"><div class="label">Compte plaisirs / semaine</div><div class="value" id="pleasureDisplay">—</div></div>
  </div>
+ <div class="panel" id="pleasureAccountPanel">
+  <div class="row"><h3>Mon compte plaisirs</h3><strong class="itemamount" id="pleasureBalance">0,00 €</strong></div>
+  <p class="small muted">Ajoute chaque semaine le versement réellement effectué. Ce compte est indépendant du budget mensuel et des 174 € hebdomadaires.</p>
+  <div class="fieldgrid">
+   <div class="field"><label for="pleasureTransferAmount">Versement (€)</label><input id="pleasureTransferAmount" type="number" min="0" step="0.01" value="50"></div>
+   <div class="field"><label for="pleasureTransferDate">Date du versement</label><input id="pleasureTransferDate" type="date"></div>
+  </div>
+  <button class="btn full" id="addPleasureTransfer">＋ Ajouter le versement</button>
+  <div id="pleasureTransfersList" style="margin-top:12px"></div>
+ </div>
  <div class="panel">
   <div class="row"><h3>Dépenses semaine par semaine</h3><span class="badge">Suivi hebdomadaire</span></div>
   <div id="weeklyHome"><div class="empty">Aucune dépense enregistrée.</div></div>
@@ -133,12 +143,12 @@ h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
 </nav>
 <div class="toast" id="toast"></div>
 <script>
-const KEY='monBudgetClean_v1', PIN_KEY='monBudgetCleanPin_v1', PIN_ON='monBudgetCleanPinEnabled_v1', ARCHIVE_KEY='monBudgetImportedMonths_v2';
+const KEY='monBudgetClean_v1', PLEASURE_KEY='monBudgetPleasureAccount_v1', PIN_KEY='monBudgetCleanPin_v1', PIN_ON='monBudgetCleanPinEnabled_v1', ARCHIVE_KEY='monBudgetImportedMonths_v2';
 const $=id=>document.getElementById(id);
 const money=n=>(Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const blank=()=>({month:new Date().toISOString().slice(0,7),budget:'',weekly:'',pleasure:'',goal:'',payments:[],expenses:[]});
 let importedMonths=loadImportedMonths();
-let data=load();
+let data=load(); let pleasureAccount=loadPleasureAccount(); function loadPleasureAccount(){try{const v=JSON.parse(localStorage.getItem(PLEASURE_KEY)||'{"transfers":[]}');return {transfers:Array.isArray(v.transfers)?v.transfers:[]}}catch(e){return {transfers:[]}}} function savePleasureAccount(){localStorage.setItem(PLEASURE_KEY,JSON.stringify(pleasureAccount));render();scheduleDriveBackup()} function pleasureBalance(){return pleasureAccount.transfers.reduce((s,x)=>s+num(x.amount),0)}
 function loadImportedMonths(){try{const x=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(e){return {}}}
 function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));if(Object.keys(importedMonths).length){importedMonths[data.month]={...data};localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths))}render();scheduleDriveBackup()}
@@ -153,26 +163,28 @@ const GOOGLE_CLIENT_ID='716912739682-86fpgrmjkm1c4tj36fs8bhk47khmefg7.apps.googl
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
 const DRIVE_FOLDER='Mon Budget - Sauvegardes automatiques';
 const DRIVE_FILENAME='mon-budget-sauvegarde-automatique.json';
+const DRIVE_PENDING_KEY='monBudgetDriveBackupPending_v1';
 let driveToken=null,driveTokenClient=null,driveFileId=null,driveFolderId=null,driveTimer=null,driveBusy=false;
 function driveStatus(message){$('driveStatus').textContent=message}
-function scheduleDriveBackup(){if(!driveToken)return;clearTimeout(driveTimer);driveTimer=setTimeout(()=>uploadDriveBackup().catch(e=>{console.error(e);driveStatus('Sauvegarde non effectuée. Reconnecte Google Drive pour réessayer.')}),1200)}
+function scheduleDriveBackup(){localStorage.setItem(DRIVE_PENDING_KEY,String(Date.now()));clearTimeout(driveTimer);if(!driveToken){driveStatus('Modification enregistrée sur cet appareil. Sauvegarde Google Drive en attente de connexion.');return}driveTimer=setTimeout(()=>uploadDriveBackup().catch(e=>{console.error(e);driveStatus('Sauvegarde Google Drive en attente : '+e.message)}),900)}
 function getDriveToken(interactive){return new Promise((resolve,reject)=>{
  if(!window.google?.accounts?.oauth2){reject(new Error('Le service de connexion Google n’est pas encore chargé. Réessaie dans quelques secondes.'));return}
  if(!driveTokenClient){driveTokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:DRIVE_SCOPE,callback:resp=>{if(resp.error){reject(new Error(resp.error));return}driveToken=resp.access_token;resolve(driveToken)}})}
- driveTokenClient.requestAccessToken({prompt:interactive?'consent':''});
+ driveTokenClient.requestAccessToken({prompt:interactive?'':'none'});
  })}
 async function driveRequest(url,options={}){const response=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+driveToken}});if(!response.ok){const detail=await response.text();throw new Error('Google Drive ('+response.status+'): '+detail)}return response.status===204?null:response.json()}
 async function findOrCreateDriveFolder(){if(driveFolderId)return driveFolderId;const q=encodeURIComponent("name='"+DRIVE_FOLDER+"' and mimeType='application/vnd.google-apps.folder' and trashed=false");const found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name)');if(found.files?.length)driveFolderId=found.files[0].id;else{const created=await driveRequest('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:DRIVE_FOLDER,mimeType:'application/vnd.google-apps.folder'})});driveFolderId=created.id}return driveFolderId}
-async function uploadDriveBackup(){if(!driveToken||driveBusy)return;driveBusy=true;driveStatus('Sauvegarde en cours…');try{const folder=await findOrCreateDriveFolder();if(!driveFileId){const q=encodeURIComponent("name='"+DRIVE_FILENAME+"' and '"+folder+"' in parents and trashed=false");const found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id)');if(found.files?.length)driveFileId=found.files[0].id}
- const payload=JSON.stringify({app:'Mon Budget',version:1,savedAt:new Date().toISOString(),data});
+async function uploadDriveBackup(){if(!driveToken)return;if(driveBusy){return}driveBusy=true;const pendingAtStart=localStorage.getItem(DRIVE_PENDING_KEY);driveStatus('Sauvegarde Google Drive en cours…');try{const folder=await findOrCreateDriveFolder();if(!driveFileId){const q=encodeURIComponent("name='"+DRIVE_FILENAME+"' and '"+folder+"' in parents and trashed=false");const found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id)');if(found.files?.length)driveFileId=found.files[0].id}
+ const payload=JSON.stringify({app:'Mon Budget',version:2,savedAt:new Date().toISOString(),data,pleasureAccount});
  if(driveFileId){await driveRequest('https://www.googleapis.com/upload/drive/v3/files/'+driveFileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:payload})}else{const created=await driveRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary=mbbackupboundary'},body:'--mbbackupboundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:DRIVE_FILENAME,mimeType:'application/json',parents:[folder]})+'\r\n--mbbackupboundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+payload+'\r\n--mbbackupboundary--'});driveFileId=created.id}
- driveStatus('Dernière sauvegarde Google Drive : '+new Date().toLocaleString('fr-FR'));}finally{driveBusy=false}}
+ if(pendingAtStart&&localStorage.getItem(DRIVE_PENDING_KEY)===pendingAtStart)localStorage.removeItem(DRIVE_PENDING_KEY);driveStatus('Sauvegarde Google Drive confirmée : '+new Date().toLocaleString('fr-FR'));}catch(e){driveStatus('Échec de la sauvegarde Google Drive. Elle sera réessayée à la prochaine ouverture ou modification.');throw e}finally{driveBusy=false;if(driveToken&&localStorage.getItem(DRIVE_PENDING_KEY)){clearTimeout(driveTimer);driveTimer=setTimeout(()=>uploadDriveBackup().catch(e=>console.error(e)),1200)}}}
 $('driveConnect').onclick=async()=>{try{driveStatus('Connexion à Google…');await getDriveToken(true);$('driveConnect').textContent='Reconnecter Google Drive';await uploadDriveBackup();toast('Google Drive est connecté')}catch(e){console.error(e);driveStatus('Connexion impossible : '+e.message)}};
 
 function render(){
  $('monthName').value=data.month||'';$('dashboardMonth').value=data.month||'';$('startBudget').value=data.budget;$('weekly').value=data.weekly;$('pleasure').value=data.pleasure;$('goal').value=data.goal;
  $('remaining').textContent=money(remaining());$('spent').textContent=money(spent());
  $('pleasureDisplay').textContent=data.pleasure===''?'—':money(data.pleasure);
+ $('pleasureBalance').textContent=money(pleasureBalance()); $('pleasureTransfersList').innerHTML=pleasureAccount.transfers.length?'':'<div class="empty">Aucun versement enregistré.</div>'; pleasureAccount.transfers.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(x=>{const d=document.createElement('div');d.className='item';d.innerHTML='<div class="itemmain"><div class="itemname"></div><div class="itemsub"></div></div><div class="itemamount"></div><button class="iconbtn" style="width:34px;height:34px;font-size:15px" aria-label="Supprimer">×</button>';d.querySelector('.itemname').textContent='Versement compte plaisirs';d.querySelector('.itemsub').textContent=x.date?new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR'):'';d.querySelector('.itemamount').textContent=money(x.amount);d.querySelector('button').onclick=()=>{if(confirm('Supprimer ce versement ?')){pleasureAccount.transfers=pleasureAccount.transfers.filter(y=>y.id!==x.id);savePleasureAccount()}};$('pleasureTransfersList').appendChild(d)});
  $('progressBar').style.width=Math.min(100,num(data.budget)?spent()/num(data.budget)*100:0)+'%';
  $('spentCaption').textContent=money(spent())+' dépensé';$('availableCaption').textContent=money(remaining())+' disponible';
  $('expenseTotal').textContent=money(spent());$('expenseRemaining').textContent=money(remaining());
@@ -222,8 +234,9 @@ $('settingsShortcut').onclick=()=>show('backup');
 $('dashboardMonth').onchange=()=>switchMonth($('dashboardMonth').value);
 $('saveMonth').onclick=()=>{data.month=$('monthName').value;data.budget=$('startBudget').value;data.weekly=$('weekly').value;data.pleasure=$('pleasure').value;data.goal=$('goal').value;save();toast('Mois enregistré')};
 $('addPay').onclick=()=>{const name=$('payName').value.trim(),amount=$('payAmount').value;if(!name||amount===''){toast('Indique un nom et un montant');return}data.payments.push({name,amount:num(amount),paid:false});$('payName').value='';$('payAmount').value='';save();toast('Prélèvement ajouté')};
+$('addPleasureTransfer').onclick=()=>{const amount=num($('pleasureTransferAmount').value),date=$('pleasureTransferDate').value||new Date().toISOString().slice(0,10);if(amount<=0){toast('Indique un montant supérieur à 0 €');return}pleasureAccount.transfers.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),amount,date});$('pleasureTransferDate').value='';savePleasureAccount();toast('Versement ajouté au compte plaisirs')};
 $('addExpense').onclick=()=>{const name=$('expenseName').value.trim(),amount=$('expenseAmount').value;if(!name||amount===''){toast('Indique une dépense et un montant');return}data.expenses.push({name,amount:num(amount),date:new Date().toLocaleDateString('fr-FR'),dateISO:new Date().toISOString().slice(0,10)});$('expenseName').value='';$('expenseAmount').value='';save();toast('Dépense ajoutée')};
-$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({data,pinEnabled:localStorage.getItem(PIN_ON)==='1',pin:localStorage.getItem(PIN_KEY)||''},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mon-budget-sauvegarde.json';a.click();URL.revokeObjectURL(a.href);toast('Sauvegarde exportée')};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({data,pleasureAccount,pinEnabled:localStorage.getItem(PIN_ON)==='1',pin:localStorage.getItem(PIN_KEY)||''},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mon-budget-sauvegarde.json';a.click();URL.revokeObjectURL(a.href);toast('Sauvegarde exportée')};
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());
  if(obj.format==='MONBUDGET-ENCRYPTED-1'){
   if(!Array.isArray(obj.salt)||!Array.isArray(obj.iv)||!Array.isArray(obj.cipher))throw Error('format');
@@ -241,7 +254,7 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{co
   data={...blank(),...importedMonths[chosen],month:chosen};
   localStorage.setItem(PIN_KEY,p);if(restored.settings?.pinEnabled===false)localStorage.removeItem(PIN_ON);else localStorage.setItem(PIN_ON,'1');
   save();$('monthName').value=chosen;$('dashboardMonth').value=chosen;toast('Sauvegarde chiffrée restaurée : '+keys.length+' mois');
- }else if(obj.data){data={...blank(),...obj.data};if(obj.pin)localStorage.setItem(PIN_KEY,obj.pin);if(obj.pinEnabled)localStorage.setItem(PIN_ON,'1');else localStorage.removeItem(PIN_ON);save();toast('Sauvegarde restaurée')}
+ }else if(obj.data){data={...blank(),...obj.data};if(obj.pleasureAccount&&Array.isArray(obj.pleasureAccount.transfers)){pleasureAccount={transfers:obj.pleasureAccount.transfers};localStorage.setItem(PLEASURE_KEY,JSON.stringify(pleasureAccount))}if(obj.pin)localStorage.setItem(PIN_KEY,obj.pin);if(obj.pinEnabled)localStorage.setItem(PIN_ON,'1');else localStorage.removeItem(PIN_ON);save();toast('Sauvegarde restaurée')}
  else throw Error('format');
  }catch(err){console.error(err);alert(err.name==='OperationError'?'Code PIN incorrect : aucune donnée n’a été modifiée.':'Impossible de restaurer ce fichier : format invalide ou données endommagées. Aucune donnée n’a été remplacée.')}finally{e.target.value=''}};
 $('pinEnabled').onchange=e=>{if(e.target.checked){$('pinSetup').classList.remove('hidden');$('pinStatus').textContent='Choisis un code PIN à 6 chiffres puis enregistre-le.';e.target.checked=false}else{localStorage.removeItem(PIN_ON);refreshPin();toast('Code PIN désactivé')}};
@@ -251,6 +264,7 @@ function checkLock(){if(localStorage.getItem(PIN_ON)==='1')$('lock').classList.a
 $('unlockBtn').onclick=()=>{if($('unlockPin').value===localStorage.getItem(PIN_KEY)){$('lock').classList.remove('show');$('unlockPin').value='';$('lockError').textContent=''}else $('lockError').textContent='Code incorrect.'};
 $('unlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlockBtn').click()});
 render();checkLock();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+window.addEventListener('load',()=>{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});let tries=0;const reconnect=()=>{if(driveToken)return;if(window.google?.accounts?.oauth2){getDriveToken(false).then(()=>{driveStatus('Google Drive reconnecté automatiquement.');$('driveConnect').textContent='Reconnecter Google Drive';if(localStorage.getItem(DRIVE_PENDING_KEY))uploadDriveBackup().catch(e=>console.error(e));else driveStatus('Google Drive est prêt. Les prochaines modifications seront sauvegardées automatiquement.');}).catch(()=>{driveStatus(localStorage.getItem(DRIVE_PENDING_KEY)?'Sauvegarde en attente : reconnecte Google Drive pour envoyer les dernières modifications.':'Connexion Google à rétablir : appuie sur « Connecter Google Drive ».')});return}if(++tries<20)setTimeout(reconnect,300)};reconnect()});
+window.addEventListener('online',()=>{if(driveToken&&localStorage.getItem(DRIVE_PENDING_KEY))uploadDriveBackup().catch(e=>console.error(e))});
 </script>
 </body></html>
