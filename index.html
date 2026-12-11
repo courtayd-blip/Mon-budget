@@ -102,9 +102,9 @@ h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
 <section id="backup" class="view">
  <h2>Sauvegarde et protection</h2>
  <div class="panel">
-  <h3>Sauvegarder mes données</h3><p class="small muted">Enregistre un fichier de sauvegarde sur ton téléphone. La restauration accepte les anciennes sauvegardes .json et les nouvelles .mbak.</p>
+  <h3>Sauvegarder mes données</h3><p class="small muted">Enregistre un fichier de sauvegarde sur ton téléphone. Pense à le faire régulièrement.</p>
   <button class="btn full" id="exportBtn">Exporter ma sauvegarde</button>
-  <div class="field" style="margin-top:12px"><label for="importFile">Restaurer une sauvegarde</label><input id="importFile" type="file" accept="application/json,.json,.mbak"></div>
+  <div class="field" style="margin-top:12px"><label for="importFile">Restaurer une sauvegarde</label><input id="importFile" type="file" accept="application/json,.json"></div>
  </div>
  <div class="panel">
   <h3>Sauvegarde automatique Google Drive</h3>
@@ -133,13 +133,17 @@ h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
 </nav>
 <div class="toast" id="toast"></div>
 <script>
-const KEY='monBudgetClean_v1', PIN_KEY='monBudgetCleanPin_v1', PIN_ON='monBudgetCleanPinEnabled_v1';
+const KEY='monBudgetClean_v1', PIN_KEY='monBudgetCleanPin_v1', PIN_ON='monBudgetCleanPinEnabled_v1', ARCHIVE_KEY='monBudgetImportedMonths_v2';
 const $=id=>document.getElementById(id);
 const money=n=>(Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const blank=()=>({month:new Date().toISOString().slice(0,7),budget:'',weekly:'',pleasure:'',goal:'',payments:[],expenses:[]});
+let importedMonths=loadImportedMonths();
 let data=load();
+function loadImportedMonths(){try{const x=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(e){return {}}}
 function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render();scheduleDriveBackup()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));if(Object.keys(importedMonths).length){importedMonths[data.month]={...data};localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths))}render();scheduleDriveBackup()}
+function switchMonth(month){if(!month)return;if(data.month){if(Object.keys(importedMonths).length){importedMonths[data.month]={...data};localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths))}}data=importedMonths[month]?{...blank(),...importedMonths[month],month}:{...blank(),month};save()}
+function convertLegacyMonth(m,month){return {...m,month,budget:m.start??'',weekly:m.weekly??'',pleasure:m.pleasure??'',goal:m.goal??'',payments:(Array.isArray(m.bills)?m.bills:[]).map(b=>({name:b.name||'Prélèvement',amount:b.amount??0,paid:!!b.paid,id:b.id})),expenses:(Array.isArray(m.expenses)?m.expenses:[]).map(x=>({...x,name:x.name||x.detail||'Dépense',amount:x.amount??0,date:x.date||x.dateISO||'',dateISO:x.dateISO||x.date||''}))}}
 function num(v){return Math.max(0,Number(v)||0)}
 function spent(){return data.expenses.reduce((s,x)=>s+num(x.amount),0)}
 function remaining(){return num(data.budget)-spent()}
@@ -215,24 +219,31 @@ function refreshPin(){const on=localStorage.getItem(PIN_ON)==='1';$('pinEnabled'
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo(0,0)}
 $('settingsShortcut').onclick=()=>show('backup');
-$('dashboardMonth').onchange=()=>{data.month=$('dashboardMonth').value;save()};
+$('dashboardMonth').onchange=()=>switchMonth($('dashboardMonth').value);
 $('saveMonth').onclick=()=>{data.month=$('monthName').value;data.budget=$('startBudget').value;data.weekly=$('weekly').value;data.pleasure=$('pleasure').value;data.goal=$('goal').value;save();toast('Mois enregistré')};
 $('addPay').onclick=()=>{const name=$('payName').value.trim(),amount=$('payAmount').value;if(!name||amount===''){toast('Indique un nom et un montant');return}data.payments.push({name,amount:num(amount),paid:false});$('payName').value='';$('payAmount').value='';save();toast('Prélèvement ajouté')};
 $('addExpense').onclick=()=>{const name=$('expenseName').value.trim(),amount=$('expenseAmount').value;if(!name||amount===''){toast('Indique une dépense et un montant');return}data.expenses.push({name,amount:num(amount),date:new Date().toLocaleDateString('fr-FR'),dateISO:new Date().toISOString().slice(0,10)});$('expenseName').value='';$('expenseAmount').value='';save();toast('Dépense ajoutée')};
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({data,pinEnabled:localStorage.getItem(PIN_ON)==='1',pin:localStorage.getItem(PIN_KEY)||''},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mon-budget-sauvegarde.json';a.click();URL.revokeObjectURL(a.href);toast('Sauvegarde exportée')};
-$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
- const raw=await f.text();let obj;try{obj=JSON.parse(raw)}catch(parseError){throw new Error('Le fichier ne contient pas une sauvegarde JSON lisible.')} 
- // Ancien export Mon Budget : {data, pin, pinEnabled}. Certains exports peuvent contenir directement les données.
- const restored=(obj&&typeof obj==='object'&&obj.data&&typeof obj.data==='object')?obj.data:
-   (obj&&typeof obj==='object'&&obj.budget!==undefined&&Array.isArray(obj.expenses))?obj:null;
- if(!restored)throw new Error('La structure de cette sauvegarde n’est pas reconnue.');
- const merged={...blank(),...restored};
- if(!Array.isArray(merged.expenses)||!Array.isArray(merged.payments))throw new Error('Les listes de dépenses ou de prélèvements sont invalides.');
- if(!confirm('Restaurer cette sauvegarde ? Les données actuellement affichées dans Mon Budget seront remplacées.')){e.target.value='';return;}
- data=merged;
- if(typeof obj.pin==='string'&&obj.pin){localStorage.setItem(PIN_KEY,obj.pin);localStorage.setItem(PIN_ON,obj.pinEnabled?'1':'0');if(!obj.pinEnabled)localStorage.removeItem(PIN_ON)}
- localStorage.setItem(KEY,JSON.stringify(data));render();scheduleDriveBackup();toast('Ancienne sauvegarde restaurée avec succès');
- }catch(err){console.error(err);alert('Impossible de restaurer ce fichier : '+err.message)}e.target.value=''};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());
+ if(obj.format==='MONBUDGET-ENCRYPTED-1'){
+  if(!Array.isArray(obj.salt)||!Array.isArray(obj.iv)||!Array.isArray(obj.cipher))throw Error('format');
+  const p=prompt('Entre le code PIN à 6 chiffres utilisé lors de la création de cette sauvegarde :');if(!p)return;
+  const salt=new Uint8Array(obj.salt),iv=new Uint8Array(obj.iv),cipher=new Uint8Array(obj.cipher);if(salt.length!==16||iv.length!==12||cipher.length<17)throw Error('corrupt');
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const restored=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher)));
+  if(!restored.data||!restored.data.months||typeof restored.data.months!=='object'||Array.isArray(restored.data.months))throw Error('data');
+  const keys=Object.keys(restored.data.months).sort();if(!keys.length)throw Error('empty');
+  if(!confirm('Sauvegarde chiffrée reconnue. Restaurer '+keys.length+' mois et remplacer les données actuellement affichées ? Une copie de tous les mois sera conservée dans l’application.'))return;
+  importedMonths={};for(const k of keys)importedMonths[k]=convertLegacyMonth(restored.data.months[k],k);
+  localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths));
+  const chosen=keys.includes(new Date().toISOString().slice(0,7))?new Date().toISOString().slice(0,7):keys[keys.length-1];
+  data={...blank(),...importedMonths[chosen],month:chosen};
+  localStorage.setItem(PIN_KEY,p);if(restored.settings?.pinEnabled===false)localStorage.removeItem(PIN_ON);else localStorage.setItem(PIN_ON,'1');
+  save();$('monthName').value=chosen;$('dashboardMonth').value=chosen;toast('Sauvegarde chiffrée restaurée : '+keys.length+' mois');
+ }else if(obj.data){data={...blank(),...obj.data};if(obj.pin)localStorage.setItem(PIN_KEY,obj.pin);if(obj.pinEnabled)localStorage.setItem(PIN_ON,'1');else localStorage.removeItem(PIN_ON);save();toast('Sauvegarde restaurée')}
+ else throw Error('format');
+ }catch(err){console.error(err);alert(err.name==='OperationError'?'Code PIN incorrect : aucune donnée n’a été modifiée.':'Impossible de restaurer ce fichier : format invalide ou données endommagées. Aucune donnée n’a été remplacée.')}finally{e.target.value=''}};
 $('pinEnabled').onchange=e=>{if(e.target.checked){$('pinSetup').classList.remove('hidden');$('pinStatus').textContent='Choisis un code PIN à 6 chiffres puis enregistre-le.';e.target.checked=false}else{localStorage.removeItem(PIN_ON);refreshPin();toast('Code PIN désactivé')}};
 $('savePin').onclick=()=>{const p=$('newPin').value;if(!/^\d{6}$/.test(p)){alert('Le code doit contenir exactement 6 chiffres.');return}localStorage.setItem(PIN_KEY,p);localStorage.setItem(PIN_ON,'1');$('newPin').value='';refreshPin();toast('Code PIN activé')};
 $('resetBtn').onclick=()=>{if(confirm('Effacer toutes les données de Mon Budget sur cet appareil ?')){localStorage.removeItem(KEY);localStorage.removeItem(PIN_KEY);localStorage.removeItem(PIN_ON);data=blank();render();toast('Données effacées')}};
