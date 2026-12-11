@@ -7,7 +7,7 @@
 <meta name="description" content="Mon Budget — suivi simple et lisible de votre budget mensuel.">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Mon Budget</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#071725;--panel:#10283a;--panel2:#142f43;--line:#28566a;--text:#f2fbfc;--muted:#a9c5cf;--teal:#69dcae;--teal2:#a5f2ce;--danger:#ff8c91;--ok:#70e0b0;--shadow:0 12px 30px #020b1280;--radius:21px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% -10%,#0a5260 0,transparent 36%),radial-gradient(ellipse at 95% 35%,#0b4054 0,transparent 40%),linear-gradient(145deg,#061522,#0a2638 55%,#071725);color:var(--text);font:15px/1.48 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -40,7 +40,17 @@ h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
 <section id="month" class="view"><h2>Mon budget et mes prélèvements</h2><div class="panel"><div class="fieldgrid"><div class="field"><label for="monthName">Mois</label><input id="monthName" type="month"></div><div class="field"><label for="startBudget">Budget disponible (€)</label><input id="startBudget" type="number" min="0" step="0.01" placeholder="Ex. 1197"></div><div class="field"><label for="weekly">Enveloppe par semaine (€)</label><input id="weekly" type="number" min="0" step="0.01" placeholder="Ex. 174"></div><div class="field"><label for="pleasure">Compte plaisirs / semaine (€)</label><input id="pleasure" type="number" min="0" step="0.01" placeholder="Ex. 50"></div><div class="field"><label for="goal">Objectif restant fin de mois (€)</label><input id="goal" type="number" min="0" step="0.01" placeholder="Ex. 300"></div></div><button class="btn full" id="saveMonth">Enregistrer le mois</button></div><h2>Prélèvements à suivre</h2><div class="panel"><div class="fieldgrid"><div class="field"><label for="payName">Nom du prélèvement</label><input id="payName" placeholder="Ex. Assurance"></div><div class="field"><label for="payAmount">Montant (€)</label><input id="payAmount" type="number" min="0" step="0.01" placeholder="Ex. 45"></div></div><button class="btn full" id="addPay">+ Ajouter un prélèvement</button><div id="paymentsList"></div><p class="notice">Cocher = payé. Cette liste est un suivi uniquement : aucun montant n'est retiré du budget disponible.</p></div></section>
 <section id="expenses" class="view"><h2>Mes dépenses</h2><div class="panel"><div class="row"><h3>Historique de mes dépenses</h3><span class="badge">Ce mois-ci</span></div><div id="expensesList"></div></div><h2>Dépenses semaine par semaine</h2><div class="panel"><div class="row"><h3>Suivi hebdomadaire</h3><span class="badge">Par semaine</span></div><div id="weeklyExpenses"><div class="empty">Aucune dépense enregistrée.</div></div><p class="notice">Chaque dépense est classée dans sa semaine, du lundi au dimanche. Ce récapitulatif ne déduit rien une deuxième fois.</p></div><div class="panel"><div class="row"><span class="muted">Total des dépenses</span><strong id="expenseTotal">0,00 €</strong></div><div class="row" style="margin-top:8px"><span class="muted">Budget restant</span><strong class="teal" id="expenseRemaining">0,00 €</strong></div></div></section>
 <section id="backup" class="view"><h2>Sauvegarde et protection</h2><div class="panel"><h3>Sauvegarder mes données</h3><p class="small muted">Enregistre un fichier de sauvegarde sur ton téléphone. Pense à le faire régulièrement.</p><button class="btn full" id="exportBtn">Exporter ma sauvegarde</button><div class="field" style="margin-top:12px"><label for="importFile">Restaurer une sauvegarde</label><input id="importFile" type="file" accept=".mbak,.json,application/json"></div></div>
-<div class="panel"><h3>Sauvegarde automatique Google Drive</h3><p class="small muted">Connecte ton compte Google pour sauvegarder automatiquement tes données sur Google Drive lorsque l’application est ouverte et connectée à Internet. Le code PIN n’est jamais envoyé.</p><button class="btn full" id="driveConnect">Connecter Google Drive</button><p id="driveStatus" class="small muted" role="status">Google Drive n’est pas encore connecté.</p></div>
+<div class="panel"><h3>Sauvegarde automatique Supabase</h3>
+<p class="small muted">Tes données sont sauvegardées dans ton espace privé Supabase après chaque modification. Ta connexion reste mémorisée sur cet appareil. Le code PIN n’est jamais envoyé.</p>
+<div id="supabaseLoginFields">
+ <div class="field" style="margin-top:10px"><label for="supabaseEmail">Adresse e-mail</label><input id="supabaseEmail" type="email" autocomplete="email" placeholder="Ton adresse e-mail"></div>
+ <div class="field" style="margin-top:10px"><label for="supabasePassword">Mot de passe</label><input id="supabasePassword" type="password" autocomplete="current-password" minlength="6" placeholder="6 caractères minimum"></div>
+ <div class="actions"><button class="btn" id="supabaseSignIn">Se connecter</button><button class="btn secondary" id="supabaseSignUp">Créer mon compte</button></div>
+</div>
+<p id="supabaseAccount" class="small muted hidden"></p>
+<button class="btn secondary full hidden" id="supabaseSignOut">Se déconnecter</button>
+<p id="supabaseStatus" class="small muted" role="status">Supabase n’est pas encore connecté.</p>
+</div>
 <div class="panel"><h3>Protection par code PIN</h3><label class="row" style="justify-content:flex-start;gap:10px;margin:12px 0"><input type="checkbox" class="check" id="pinEnabled"><span>Demander le code PIN à l'ouverture</span></label><div id="pinSetup" class="hidden"><div class="field"><label for="newPin">Nouveau code PIN (6 chiffres)</label><input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="6 chiffres"></div><button class="btn full" id="savePin">Enregistrer le code PIN</button></div><p id="pinStatus" class="small muted">Protection désactivée.</p><p class="notice">Le code PIN est une protection locale simple sur cet appareil, pas un chiffrement des données.</p></div><div class="panel"><h3>Gestion des données</h3><button class="btn secondary full" id="resetBtn">Effacer toutes les données</button><p class="notice">Cette action est définitive. Exporte une sauvegarde avant de l'utiliser.</p></div></section>
 </div>
 <nav class="tabs"><button class="active" data-view="dashboard"><span>⌂</span>Accueil</button><button data-view="expenses"><span>↘</span>Dépenses</button><button data-view="month"><span>▤</span>Prélèvements</button><button data-view="backup"><span>▣</span>Sauvegarde</button></nav><div class="toast" id="toast"></div>
@@ -56,8 +66,8 @@ function pleasureBalance(){return pleasureAccount.transfers.reduce((s,x)=>s+num(
 function spent(){return data.expenses.reduce((s,x)=>s+num(x.amount),0)}
 function remaining(){return num(data.budget)-spent()}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
-function savePleasureAccount(){localStorage.setItem(PLEASURE_KEY,JSON.stringify(pleasureAccount));render();scheduleDriveBackup()}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));if(Object.keys(importedMonths).length){importedMonths[data.month]={...data};localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths))}render();scheduleDriveBackup()}
+function savePleasureAccount(){localStorage.setItem(PLEASURE_KEY,JSON.stringify(pleasureAccount));render();scheduleSupabaseBackup()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));if(Object.keys(importedMonths).length){importedMonths[data.month]={...data};localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths))}render();scheduleSupabaseBackup()}
 function switchMonth(month){if(!month)return;if(data.month&&Object.keys(importedMonths).length){importedMonths[data.month]={...data};localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths))}data=importedMonths[month]?{...blank(),...importedMonths[month],month}:{...blank(),month};save()}
 function parseFrenchDate(value){if(!value)return new Date();const m=String(value).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),12):new Date()}
 function isoWeekKey(date){const d=new Date(date);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const year=d.getFullYear(),first=new Date(year,0,4);first.setDate(first.getDate()+3-(first.getDay()+6)%7);return year+'-W'+String(1+Math.round((d-first)/604800000)).padStart(2,'0')}
@@ -76,64 +86,170 @@ function render(){
  for(let monday=new Date(firstMonday),idx=1;monday<=last;monday.setDate(monday.getDate()+7),idx++){const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);const g=groups[isoWeekKey(monday)]||{total:0,count:0},inMonth=monday.getMonth()===first.getMonth()?monday:first,end=sunday.getMonth()===first.getMonth()?sunday:last,label='Semaine '+idx+' · '+inMonth.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' au '+end.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}),limit=num(data.weekly),left=limit-g.total;if(new Date()>=inMonth&&new Date()<=end)currentWeekTotal=g.total;const d=document.createElement('div');d.className='weekline';d.innerHTML='<div class="row"><strong>'+label+'</strong><strong class="itemamount">'+money(g.total)+' dépensé</strong></div><div class="progress"><i style="width:'+(limit?Math.min(100,g.total/limit*100):0)+'%"></i></div><div class="row small muted"><span>'+g.count+' dépense(s)</span><span class="'+(left<0?'negative':'')+'">'+(limit?'Reste : '+money(left):'Enveloppe non définie')+'</span></div>';home.append(d)}
  $('weekRemaining').textContent=data.weekly===''?'—':money(num(data.weekly)-currentWeekTotal);const we=$('weeklyExpenses');we.innerHTML=Object.keys(groups).length?'':'<div class="empty">Aucune dépense enregistrée.</div>';Object.keys(groups).sort().reverse().forEach(k=>{const g=groups[k],d=document.createElement('div');d.className='item';d.innerHTML='<div class="itemmain"><div class="itemname">'+g.label+'</div><div class="itemsub">'+g.count+' dépense(s)</div></div><div class="itemamount teal">'+money(g.total)+'</div>';we.append(d)});refreshPin()
 }
-// Google Drive : le jeton d'accès est temporaire. On tente une reconnexion silencieuse à chaque ouverture.
-// Si Google exige une interaction, le bouton reste disponible. Aucun jeton ni mot de passe n'est stocké.
-const GOOGLE_CLIENT_ID='716912739682-86fpgrmjkm1c4tj36fs8bhk47khmefg7.apps.googleusercontent.com';
-const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
-const DRIVE_FOLDER_NAME='Mon Budget - Sauvegardes automatiques';
-const DRIVE_FILE_NAME='mon-budget-sauvegarde-automatique.json';
-const DRIVE_PENDING_KEY='monBudgetDriveBackupPending_v1';
-let driveToken=null,driveTokenClient=null,driveFileId=null,driveFolderId=null,driveTimer=null,driveBusy=false;
-function driveStatus(s){$('driveStatus').textContent=s}
-function scheduleDriveBackup(){localStorage.setItem(DRIVE_PENDING_KEY,String(Date.now()));clearTimeout(driveTimer);if(!driveToken){driveStatus('Modification enregistrée sur cet appareil. Sauvegarde Google Drive en attente de connexion.');return}driveTimer=setTimeout(()=>uploadDriveBackup().catch(e=>{console.error(e);driveStatus('Sauvegarde en attente : '+e.message)}),900)}
-function getDriveToken(interactive){
- return new Promise((resolve,reject)=>{
-  if(!window.google?.accounts?.oauth2){reject(new Error('Le service Google ne répond pas encore. Réessaie dans quelques secondes.'));return}
-  let finished=false;
-  const finish=(error,token)=>{
-   if(finished)return;
-   finished=true;
-   clearTimeout(timer);
-   if(error)reject(error);
-   else{driveToken=token;resolve(token)}
-  };
-  const timer=setTimeout(()=>finish(new Error('Google ne répond pas. Vérifie que les fenêtres pop-up ne sont pas bloquées, puis réessaie.')),20000);
-  // Un nouveau client par tentative évite de réutiliser le callback du démarrage silencieux.
-  driveTokenClient=google.accounts.oauth2.initTokenClient({
-   client_id:GOOGLE_CLIENT_ID,
-   scope:DRIVE_SCOPE,
-   callback:r=>{
-    if(r.error){finish(new Error(r.error_description||r.error));return}
-    if(!r.access_token){finish(new Error('Google n’a pas renvoyé de jeton d’accès. Réessaie.'));return}
-    finish(null,r.access_token)
-   },
-   error_callback:e=>{
-    const message=e?.type==='popup_failed_to_open'?'La fenêtre Google a été bloquée. Autorise les fenêtres pop-up pour ce site.':e?.type==='popup_closed'?'La fenêtre Google a été fermée avant la fin de la connexion.':(e?.message||'La connexion Google a été interrompue.');
-    finish(new Error(message))
-   }
-  });
-  try{driveTokenClient.requestAccessToken({prompt:interactive?'select_account':'none'})}
-  catch(e){finish(e instanceof Error?e:new Error(String(e)))}
- })
+// Sauvegarde automatique Supabase : aucune clé secrète n'est utilisée dans le navigateur.
+const SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
+const SUPABASE_PENDING_KEY='monBudgetSupabaseBackupPending_v1';
+let supabaseClient=null,supabaseUser=null,supabaseSaveTimer=null,supabaseSaveBusy=false,supabaseHandledUser=null;
+
+function supabaseStatus(message){$('supabaseStatus').textContent=message}
+function hasLocalBudgetData(){
+ const hasFields=['budget','weekly','pleasure','goal'].some(k=>data[k]!==''&&data[k]!==null&&data[k]!==undefined);
+ return hasFields ||
+  (Array.isArray(data.payments)&&data.payments.length>0) ||
+  (Array.isArray(data.expenses)&&data.expenses.length>0) ||
+  (Array.isArray(pleasureAccount.transfers)&&pleasureAccount.transfers.length>0) ||
+  Object.keys(importedMonths||{}).length>0;
 }
-async function driveRequest(url,options={}){const r=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+driveToken}});if(!r.ok)throw new Error('Google Drive ('+r.status+'): '+await r.text());return r.status===204?null:r.json()}
-async function findOrCreateDriveFolder(){if(driveFolderId)return driveFolderId;const q=encodeURIComponent("name='"+DRIVE_FOLDER_NAME+"' and mimeType='application/vnd.google-apps.folder' and trashed=false"),found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name)');if(found.files?.length)driveFolderId=found.files[0].id;else{const made=await driveRequest('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:DRIVE_FOLDER_NAME,mimeType:'application/vnd.google-apps.folder'})});driveFolderId=made.id}return driveFolderId}
-async function uploadDriveBackup(){
- if(!driveToken||driveBusy)return;
- // Protection : ne jamais remplacer la sauvegarde en ligne par une application vide.
- const hasLocalBudget=(data.budget!==''&&data.budget!==null&&data.budget!==undefined);
- const hasLocalEntries=(Array.isArray(data.payments)&&data.payments.length>0)||(Array.isArray(data.expenses)&&data.expenses.length>0)||(Array.isArray(pleasureAccount.transfers)&&pleasureAccount.transfers.length>0);
- if(!hasLocalBudget&&!hasLocalEntries){
-  driveStatus('Google est connecté, mais aucune donnée locale n’a été trouvée. La sauvegarde en ligne existante est protégée et n’a pas été remplacée.');
+function setSupabaseUi(user){
+ $('supabaseLoginFields').classList.toggle('hidden',!!user);
+ $('supabaseSignOut').classList.toggle('hidden',!user);
+ $('supabaseAccount').classList.toggle('hidden',!user);
+ $('supabaseAccount').textContent=user?'Connecté : '+user.email:'';
+}
+function persistBudgetLocally(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ localStorage.setItem(PLEASURE_KEY,JSON.stringify(pleasureAccount));
+ localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths||{}));
+}
+function restoreSupabaseBackup(payload){
+ if(!payload||!payload.data||typeof payload.data!=='object')throw new Error('La sauvegarde en ligne ne contient pas de données reconnues.');
+ data={...blank(),...payload.data};
+ if(!Array.isArray(data.payments))data.payments=[];
+ if(!Array.isArray(data.expenses))data.expenses=[];
+ pleasureAccount={transfers:Array.isArray(payload.pleasureAccount?.transfers)?payload.pleasureAccount.transfers:[]};
+ importedMonths=payload.importedMonths&&typeof payload.importedMonths==='object'?payload.importedMonths:{};
+ persistBudgetLocally();
+ render();
+}
+async function uploadSupabaseBackup(){
+ if(!supabaseClient||!supabaseUser||supabaseSaveBusy)return;
+ if(!hasLocalBudgetData()){
+  supabaseStatus('Aucune donnée locale détectée : aucune sauvegarde vide n’a été envoyée.');
   return;
  }
- driveBusy=true;const pending=localStorage.getItem(DRIVE_PENDING_KEY);driveStatus('Sauvegarde Google Drive en cours…');try{const folder=await findOrCreateDriveFolder();if(!driveFileId){const q=encodeURIComponent("name='"+DRIVE_FILE_NAME+"' and '"+folder+"' in parents and trashed=false"),found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id)');if(found.files?.length)driveFileId=found.files[0].id}
- const payload=JSON.stringify({app:'Mon Budget',version:2,savedAt:new Date().toISOString(),data,pleasureAccount});
- if(driveFileId){await driveRequest('https://www.googleapis.com/upload/drive/v3/files/'+driveFileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:payload})}
- else{const boundary='mbbackupboundary',meta={name:DRIVE_FILE_NAME,mimeType:'application/json',parents:[folder]},body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+payload+'\r\n--'+boundary+'--';const made=await driveRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});driveFileId=made.id}
- if(pending&&localStorage.getItem(DRIVE_PENDING_KEY)===pending)localStorage.removeItem(DRIVE_PENDING_KEY);driveStatus('Sauvegarde Google Drive confirmée : '+new Date().toLocaleString('fr-FR'))
- }catch(e){driveStatus('Échec de la sauvegarde Google Drive. Elle sera réessayée après reconnexion ou prochaine modification.');throw e}finally{driveBusy=false}}
-$('driveConnect').onclick=async()=>{try{driveStatus('Connexion à Google…');await getDriveToken(true);$('driveConnect').textContent='Reconnecter Google Drive';await uploadDriveBackup();toast('Google Drive est connecté')}catch(e){console.error(e);driveStatus('Connexion impossible : '+e.message)}};
+ supabaseSaveBusy=true;
+ const pending=localStorage.getItem(SUPABASE_PENDING_KEY);
+ supabaseStatus('Sauvegarde automatique en cours…');
+ try{
+  const backup={app:'Mon Budget',version:3,savedAt:new Date().toISOString(),data,pleasureAccount,importedMonths};
+  const {error}=await supabaseClient.from('budget_backups').upsert({
+   user_id:supabaseUser.id,
+   backup_data:backup,
+   updated_at:new Date().toISOString()
+  },{onConflict:'user_id'});
+  if(error)throw error;
+  if(pending&&localStorage.getItem(SUPABASE_PENDING_KEY)===pending)localStorage.removeItem(SUPABASE_PENDING_KEY);
+  supabaseStatus('Sauvegarde Supabase confirmée : '+new Date().toLocaleString('fr-FR'));
+ }catch(e){
+  console.error(e);
+  supabaseStatus('Sauvegarde en attente : '+(e.message||'erreur de connexion'));
+ }finally{supabaseSaveBusy=false}
+}
+function scheduleSupabaseBackup(){
+ localStorage.setItem(SUPABASE_PENDING_KEY,String(Date.now()));
+ clearTimeout(supabaseSaveTimer);
+ if(!supabaseUser){
+  supabaseStatus('Données enregistrées sur cet appareil. Connecte-toi à Supabase pour activer la sauvegarde en ligne.');
+  return;
+ }
+ supabaseSaveTimer=setTimeout(()=>uploadSupabaseBackup(),900);
+}
+async function handleSupabaseUser(user){
+ if(!user||!supabaseClient)return;
+ if(supabaseHandledUser===user.id)return;
+ supabaseHandledUser=user.id;
+ supabaseUser=user;
+ setSupabaseUi(user);
+ supabaseStatus('Compte connecté. Recherche de ta sauvegarde…');
+ try{
+  const {data:row,error}=await supabaseClient.from('budget_backups')
+   .select('backup_data,updated_at').eq('user_id',user.id).maybeSingle();
+  if(error)throw error;
+  if(row&&row.backup_data){
+   if(!hasLocalBudgetData()){
+    restoreSupabaseBackup(row.backup_data);
+    localStorage.removeItem(SUPABASE_PENDING_KEY);
+    supabaseStatus('Sauvegarde en ligne restaurée sur cet appareil.');
+    return;
+   }
+   const pendingAt=Number(localStorage.getItem(SUPABASE_PENDING_KEY)||0);
+   const cloudAt=Date.parse(row.updated_at||row.backup_data.savedAt||'')||0;
+   if(pendingAt&&pendingAt>cloudAt){
+    await uploadSupabaseBackup();
+    return;
+   }
+   const restore=confirm('Une sauvegarde existe déjà dans Supabase.\n\nOK : restaurer la sauvegarde en ligne sur cet appareil.\nAnnuler : conserver les données présentes sur cet appareil et les envoyer vers Supabase.');
+   if(restore){
+    restoreSupabaseBackup(row.backup_data);
+    localStorage.removeItem(SUPABASE_PENDING_KEY);
+    supabaseStatus('Sauvegarde en ligne restaurée sur cet appareil.');
+   }else{
+    await uploadSupabaseBackup();
+   }
+   return;
+  }
+  if(hasLocalBudgetData()){
+   await uploadSupabaseBackup();
+  }else{
+   supabaseStatus('Compte connecté. Aucune sauvegarde en ligne pour le moment. Restaure ton fichier de récupération pour créer la première sauvegarde.');
+  }
+ }catch(e){
+  console.error(e);
+  supabaseStatus('Connexion réussie, mais lecture de la sauvegarde impossible : '+(e.message||'erreur'));
+ }
+}
+async function initSupabaseBackup(){
+ if(!window.supabase?.createClient){
+  supabaseStatus('Le service Supabase ne s’est pas chargé. Recharge la page et réessaie.');
+  return;
+ }
+ supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+ });
+ supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(session?.user){
+   setTimeout(()=>handleSupabaseUser(session.user),0);
+  }else if(event==='SIGNED_OUT'){
+   supabaseUser=null;supabaseHandledUser=null;setSupabaseUi(null);
+   supabaseStatus('Déconnecté de Supabase. Les données restent sur cet appareil.');
+  }
+ });
+ const {data:{session},error}=await supabaseClient.auth.getSession();
+ if(error){supabaseStatus('Lecture de la connexion impossible : '+error.message);return}
+ if(session?.user)await handleSupabaseUser(session.user);
+}
+$('supabaseSignUp').onclick=async()=>{
+ const email=$('supabaseEmail').value.trim(),password=$('supabasePassword').value;
+ if(!email||!password){supabaseStatus('Indique ton adresse e-mail et un mot de passe.');return}
+ if(password.length<6){supabaseStatus('Le mot de passe doit contenir au moins 6 caractères.');return}
+ $('supabaseSignUp').disabled=true;
+ try{
+  supabaseStatus('Création de ton compte…');
+  const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(error)throw error;
+  if(data.session?.user)await handleSupabaseUser(data.session.user);
+  else supabaseStatus('Compte créé. Vérifie ta boîte e-mail et confirme ton adresse, puis connecte-toi ici.');
+ }catch(e){supabaseStatus('Création impossible : '+e.message)}
+ finally{$('supabaseSignUp').disabled=false}
+};
+$('supabaseSignIn').onclick=async()=>{
+ const email=$('supabaseEmail').value.trim(),password=$('supabasePassword').value;
+ if(!email||!password){supabaseStatus('Indique ton adresse e-mail et ton mot de passe.');return}
+ $('supabaseSignIn').disabled=true;
+ try{
+  supabaseStatus('Connexion à Supabase…');
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  await handleSupabaseUser(data.user);
+ }catch(e){supabaseStatus('Connexion impossible : '+e.message)}
+ finally{$('supabaseSignIn').disabled=false}
+};
+$('supabaseSignOut').onclick=async()=>{
+ if(!supabaseClient)return;
+ const {error}=await supabaseClient.auth.signOut();
+ if(error)supabaseStatus('Déconnexion impossible : '+error.message);
+};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.view));function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.tabs button').forEach(v=>v.classList.toggle('active',v.dataset.view===id));window.scrollTo(0,0)}
 $('settingsShortcut').onclick=()=>show('backup');$('dashboardMonth').onchange=()=>switchMonth($('dashboardMonth').value);
 $('saveMonth').onclick=()=>{data.month=$('monthName').value;data.budget=$('startBudget').value;data.weekly=$('weekly').value;data.pleasure=$('pleasure').value;data.goal=$('goal').value;save();toast('Mois enregistré')};
@@ -148,7 +264,10 @@ $('resetBtn').onclick=()=>{if(confirm('Effacer toutes les données de Mon Budget
 function checkLock(){if(localStorage.getItem(PIN_ON)==='1')$('lock').classList.add('show')}
 $('unlockBtn').onclick=()=>{if($('unlockPin').value===localStorage.getItem(PIN_KEY)){$('lock').classList.remove('show');$('unlockPin').value='';$('lockError').textContent=''}else $('lockError').textContent='Code incorrect.'};$('unlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlockBtn').click()});
 render();checkLock();
-window.addEventListener('load',()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});let tries=0;function reconnect(){if(driveToken)return;if(window.google?.accounts?.oauth2){getDriveToken(false).then(()=>{$('driveConnect').textContent='Reconnecter Google Drive';if(localStorage.getItem(DRIVE_PENDING_KEY))uploadDriveBackup().catch(e=>console.error(e));else driveStatus('Google Drive reconnecté automatiquement. Les prochaines modifications seront sauvegardées.')}).catch(()=>{driveStatus(localStorage.getItem(DRIVE_PENDING_KEY)?'Sauvegarde en attente : appuie sur « Connecter Google Drive » pour autoriser la sauvegarde.':'Google Drive : reconnexion automatique non disponible. Appuie sur « Connecter Google Drive » si nécessaire.')});return}if(++tries<30)setTimeout(reconnect,300);else driveStatus('Google est long à charger. Appuie sur « Connecter Google Drive ».')}reconnect()});
-window.addEventListener('online',()=>{if(driveToken&&localStorage.getItem(DRIVE_PENDING_KEY))uploadDriveBackup().catch(e=>console.error(e))});
+window.addEventListener('load',()=>{
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ initSupabaseBackup().catch(e=>{console.error(e);supabaseStatus('Initialisation Supabase impossible : '+e.message)});
+});
+window.addEventListener('online',()=>{if(supabaseUser&&localStorage.getItem(SUPABASE_PENDING_KEY))uploadSupabaseBackup()});
 </script>
 </body></html>
