@@ -118,7 +118,16 @@ function getDriveToken(interactive){
 }
 async function driveRequest(url,options={}){const r=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+driveToken}});if(!r.ok)throw new Error('Google Drive ('+r.status+'): '+await r.text());return r.status===204?null:r.json()}
 async function findOrCreateDriveFolder(){if(driveFolderId)return driveFolderId;const q=encodeURIComponent("name='"+DRIVE_FOLDER_NAME+"' and mimeType='application/vnd.google-apps.folder' and trashed=false"),found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name)');if(found.files?.length)driveFolderId=found.files[0].id;else{const made=await driveRequest('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:DRIVE_FOLDER_NAME,mimeType:'application/vnd.google-apps.folder'})});driveFolderId=made.id}return driveFolderId}
-async function uploadDriveBackup(){if(!driveToken||driveBusy)return;driveBusy=true;const pending=localStorage.getItem(DRIVE_PENDING_KEY);driveStatus('Sauvegarde Google Drive en cours…');try{const folder=await findOrCreateDriveFolder();if(!driveFileId){const q=encodeURIComponent("name='"+DRIVE_FILE_NAME+"' and '"+folder+"' in parents and trashed=false"),found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id)');if(found.files?.length)driveFileId=found.files[0].id}
+async function uploadDriveBackup(){
+ if(!driveToken||driveBusy)return;
+ // Protection : ne jamais remplacer la sauvegarde en ligne par une application vide.
+ const hasLocalBudget=(data.budget!==''&&data.budget!==null&&data.budget!==undefined);
+ const hasLocalEntries=(Array.isArray(data.payments)&&data.payments.length>0)||(Array.isArray(data.expenses)&&data.expenses.length>0)||(Array.isArray(pleasureAccount.transfers)&&pleasureAccount.transfers.length>0);
+ if(!hasLocalBudget&&!hasLocalEntries){
+  driveStatus('Google est connecté, mais aucune donnée locale n’a été trouvée. La sauvegarde en ligne existante est protégée et n’a pas été remplacée.');
+  return;
+ }
+ driveBusy=true;const pending=localStorage.getItem(DRIVE_PENDING_KEY);driveStatus('Sauvegarde Google Drive en cours…');try{const folder=await findOrCreateDriveFolder();if(!driveFileId){const q=encodeURIComponent("name='"+DRIVE_FILE_NAME+"' and '"+folder+"' in parents and trashed=false"),found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id)');if(found.files?.length)driveFileId=found.files[0].id}
  const payload=JSON.stringify({app:'Mon Budget',version:2,savedAt:new Date().toISOString(),data,pleasureAccount});
  if(driveFileId){await driveRequest('https://www.googleapis.com/upload/drive/v3/files/'+driveFileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:payload})}
  else{const boundary='mbbackupboundary',meta={name:DRIVE_FILE_NAME,mimeType:'application/json',parents:[folder]},body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+payload+'\r\n--'+boundary+'--';const made=await driveRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});driveFileId=made.id}
