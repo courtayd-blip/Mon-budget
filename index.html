@@ -86,7 +86,36 @@ const DRIVE_PENDING_KEY='monBudgetDriveBackupPending_v1';
 let driveToken=null,driveTokenClient=null,driveFileId=null,driveFolderId=null,driveTimer=null,driveBusy=false;
 function driveStatus(s){$('driveStatus').textContent=s}
 function scheduleDriveBackup(){localStorage.setItem(DRIVE_PENDING_KEY,String(Date.now()));clearTimeout(driveTimer);if(!driveToken){driveStatus('Modification enregistrée sur cet appareil. Sauvegarde Google Drive en attente de connexion.');return}driveTimer=setTimeout(()=>uploadDriveBackup().catch(e=>{console.error(e);driveStatus('Sauvegarde en attente : '+e.message)}),900)}
-function getDriveToken(interactive){return new Promise((resolve,reject)=>{if(!window.google?.accounts?.oauth2){reject(new Error('Le service Google ne répond pas encore. Réessaie dans quelques secondes.'));return}if(!driveTokenClient){driveTokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:DRIVE_SCOPE,callback:r=>{if(r.error){reject(new Error(r.error));return}driveToken=r.access_token;resolve(driveToken)},error_callback:e=>reject(new Error(e?.message||'Connexion Google refusée.'))})}driveTokenClient.requestAccessToken({prompt:interactive?'':'none'})})}
+function getDriveToken(interactive){
+ return new Promise((resolve,reject)=>{
+  if(!window.google?.accounts?.oauth2){reject(new Error('Le service Google ne répond pas encore. Réessaie dans quelques secondes.'));return}
+  let finished=false;
+  const finish=(error,token)=>{
+   if(finished)return;
+   finished=true;
+   clearTimeout(timer);
+   if(error)reject(error);
+   else{driveToken=token;resolve(token)}
+  };
+  const timer=setTimeout(()=>finish(new Error('Google ne répond pas. Vérifie que les fenêtres pop-up ne sont pas bloquées, puis réessaie.')),20000);
+  // Un nouveau client par tentative évite de réutiliser le callback du démarrage silencieux.
+  driveTokenClient=google.accounts.oauth2.initTokenClient({
+   client_id:GOOGLE_CLIENT_ID,
+   scope:DRIVE_SCOPE,
+   callback:r=>{
+    if(r.error){finish(new Error(r.error_description||r.error));return}
+    if(!r.access_token){finish(new Error('Google n’a pas renvoyé de jeton d’accès. Réessaie.'));return}
+    finish(null,r.access_token)
+   },
+   error_callback:e=>{
+    const message=e?.type==='popup_failed_to_open'?'La fenêtre Google a été bloquée. Autorise les fenêtres pop-up pour ce site.':e?.type==='popup_closed'?'La fenêtre Google a été fermée avant la fin de la connexion.':(e?.message||'La connexion Google a été interrompue.');
+    finish(new Error(message))
+   }
+  });
+  try{driveTokenClient.requestAccessToken({prompt:interactive?'select_account':'none'})}
+  catch(e){finish(e instanceof Error?e:new Error(String(e)))}
+ })
+}
 async function driveRequest(url,options={}){const r=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+driveToken}});if(!r.ok)throw new Error('Google Drive ('+r.status+'): '+await r.text());return r.status===204?null:r.json()}
 async function findOrCreateDriveFolder(){if(driveFolderId)return driveFolderId;const q=encodeURIComponent("name='"+DRIVE_FOLDER_NAME+"' and mimeType='application/vnd.google-apps.folder' and trashed=false"),found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name)');if(found.files?.length)driveFolderId=found.files[0].id;else{const made=await driveRequest('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:DRIVE_FOLDER_NAME,mimeType:'application/vnd.google-apps.folder'})});driveFolderId=made.id}return driveFolderId}
 async function uploadDriveBackup(){if(!driveToken||driveBusy)return;driveBusy=true;const pending=localStorage.getItem(DRIVE_PENDING_KEY);driveStatus('Sauvegarde Google Drive en cours…');try{const folder=await findOrCreateDriveFolder();if(!driveFileId){const q=encodeURIComponent("name='"+DRIVE_FILE_NAME+"' and '"+folder+"' in parents and trashed=false"),found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id)');if(found.files?.length)driveFileId=found.files[0].id}
