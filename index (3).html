@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071725">
+<meta name="description" content="Mon Budget — suivi simple et lisible de votre budget mensuel.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Mon Budget</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#071725;--panel:#10283a;--panel2:#142f43;--line:#28566a;--text:#f2fbfc;--muted:#a9c5cf;--teal:#69dcae;--teal2:#a5f2ce;--danger:#ff8c91;--ok:#70e0b0;--shadow:0 12px 30px #020b1280;--radius:21px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% -10%,#0a5260 0,transparent 36%),radial-gradient(ellipse at 95% 35%,#0b4054 0,transparent 40%),linear-gradient(145deg,#061522,#0a2638 55%,#071725);color:var(--text);font:15px/1.48 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:980px;margin:auto;padding:18px 16px 110px}
+header{display:flex;align-items:center;justify-content:space-between;margin:5px 0 22px}.brand{display:flex;gap:12px;align-items:center}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#b4f4d2,#69dcae 65%,#168b78);display:grid;place-items:center;color:#06232b;font-weight:900;font-size:23px;box-shadow:0 5px 18px #25c9b544}.brand h1{font-size:23px;margin:0;letter-spacing:-.4px}.brand small{display:block;color:var(--muted);font-size:12px}.iconbtn{border:1px solid var(--line);background:linear-gradient(145deg,#153b50,#10283a);color:var(--teal2);width:44px;height:44px;border-radius:15px;font-size:19px}
+h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}
+.hero{background:linear-gradient(135deg,#123f52 0%,#104257 48%,#102b40 100%);border:1px solid #347286;border-radius:25px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-75px;top:-115px;background:#42dfd326;border:1px solid #8af0df22}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--teal2);font-weight:750}.amount{font-size:clamp(35px,8vw,48px);font-weight:850;letter-spacing:-1.6px;margin:5px 0 3px}.hero p{margin:0;color:#c0dce2;font-size:13px;max-width:580px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:12px}.stat{background:linear-gradient(145deg,#123348,#10283a);border:1px solid var(--line);border-radius:18px;padding:15px;min-width:0;box-shadow:0 7px 20px #020b1233}.stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:clamp(17px,2.4vw,22px);font-weight:780;margin-top:5px;overflow-wrap:anywhere}.teal{color:var(--teal2)}.negative{color:var(--danger)}
+.panel{background:linear-gradient(145deg,#123247f2,#0e2638f5);border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:13px;box-shadow:0 7px 20px #020b1233}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input,.field select{width:100%;border:1px solid #315c70;border-radius:13px;padding:12px;background:#091e2d;color:var(--text);outline:none}.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #36d6c322}
+.btn{border:0;border-radius:13px;padding:12px 16px;background:linear-gradient(135deg,#a5f2ce,#69dcae);color:#06232b;font-weight:800;box-shadow:0 5px 15px #1bc7b52b}.btn.secondary{background:#1b4055;color:var(--text);border:1px solid #31566a;box-shadow:none}.btn.danger{background:#482a36;color:#ffd9dc;border:1px solid #78404c;box-shadow:none}.btn.full{width:100%;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#081a29f5;backdrop-filter:blur(16px);border-top:1px solid #28566a;display:flex;justify-content:center;z-index:5;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));box-shadow:0 -8px 25px #020b1266}.tabs button{flex:1;max-width:180px;border:0;background:transparent;color:#9eb9c4;padding:8px 3px;border-radius:13px;font-size:11px;font-weight:650}.tabs button span{display:block;font-size:20px;margin-bottom:2px}.tabs button.active{background:linear-gradient(145deg,#205b52,#16483f);color:var(--teal2);box-shadow:inset 0 0 0 1px #3a7d86}
+.view{display:none}.view.active{display:block}.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #24495b}.item:last-child{border-bottom:0;padding-bottom:0}.item:first-child{padding-top:2px}.itemmain{flex:1;min-width:0}.itemname{font-weight:650;overflow-wrap:anywhere}.itemsub{font-size:12px;color:var(--muted)}.itemamount{font-weight:750;white-space:nowrap}.check{width:22px;height:22px;accent-color:var(--teal);flex-shrink:0}.paid{opacity:.62}.paid .itemname{text-decoration:line-through}.empty{padding:18px 4px;color:var(--muted);text-align:center;font-size:14px}
+.weekline{padding:12px 0;border-bottom:1px solid #24495b}.weekline:last-child{border-bottom:0}.weekline .row{gap:8px}.weekline strong{font-size:13px}.weekline .progress{height:7px;margin:8px 0}.progress{height:10px;background:#071b29;border-radius:20px;overflow:hidden;margin-top:10px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,#35bd91,#a5f2ce);border-radius:20px;width:0}.badge{font-size:11px;border-radius:30px;padding:5px 10px;background:#164253;color:var(--teal2);white-space:nowrap;border:1px solid #286273}.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+#lock{position:fixed;inset:0;background:#061521;z-index:20;display:none;align-items:center;justify-content:center;padding:24px}#lock.show{display:flex}.lockbox{width:min(100%,360px);text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px}.lockbox input{text-align:center;font-size:24px;letter-spacing:8px;margin:12px 0}.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#d7fff8;color:#06232b;padding:10px 16px;border-radius:30px;font-weight:750;font-size:13px;z-index:30;display:none;box-shadow:var(--shadow)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.app{padding-left:13px;padding-right:13px}.panel{padding:14px}}@media(max-width:390px){.fieldgrid{gap:9px}.stat{padding:13px}.tabs button{font-size:10px}}
+</style>
+</head>
+<body>
+<div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
+<div class="app">
+<header><div class="brand"><div class="logo">€</div><div><h1>Mon Budget</h1><small>Simplement. Chaque mois.</small></div></div><button class="iconbtn" id="settingsShortcut" aria-label="Paramètres">⚙</button></header>
+<section id="dashboard" class="view active">
+<div class="row" style="margin:0 0 12px"><h2 style="margin:0">Mon mois</h2><div class="field" style="max-width:175px"><input id="dashboardMonth" type="month" aria-label="Choisir le mois"></div></div>
+<div class="hero"><div class="eyebrow">Disponible ce mois-ci</div><div class="amount" id="remaining">0,00 €</div><p>Après prélèvements — ton budget pour le mois.</p><div class="progress"><i id="progressBar"></i></div><span id="spent" class="hidden"></span><div class="row small" style="margin-top:9px;color:#c0dce2"><span id="spentCaption">0 € dépensé</span><span id="availableCaption">0 € disponible</span></div></div>
+<div class="stats"><div class="stat"><div class="label">Reste semaine</div><div class="value teal" id="weekRemaining">—</div></div><div class="stat"><div class="label">Compte plaisirs / semaine</div><div class="value" id="pleasureDisplay">—</div></div></div>
+<div class="panel" id="pleasureAccountPanel"><div class="row"><h3>Mon compte plaisirs</h3><strong class="itemamount" id="pleasureBalance">0,00 €</strong></div><p class="small muted">Ajoute chaque semaine le versement réellement effectué. Ce compte est indépendant du budget mensuel et des 174 € hebdomadaires.</p><div class="fieldgrid"><div class="field"><label for="pleasureTransferAmount">Versement (€)</label><input id="pleasureTransferAmount" type="number" min="0" step="0.01" value="50"></div><div class="field"><label for="pleasureTransferDate">Date du versement</label><input id="pleasureTransferDate" type="date"></div></div><button class="btn full" id="addPleasureTransfer">＋ Ajouter le versement</button><div id="pleasureTransfersList" style="margin-top:12px"></div></div>
+<div class="panel"><div class="row"><h3>Dépenses semaine par semaine</h3><span class="badge">Suivi hebdomadaire</span></div><div id="weeklyHome"><div class="empty">Aucune dépense enregistrée.</div></div></div>
+<h2>Ajouter une dépense</h2><div class="panel"><div class="fieldgrid"><div class="field"><label for="expenseName">Détail de la dépense</label><input id="expenseName" placeholder="Ex. Courses"></div><div class="field"><label for="expenseAmount">Montant (€)</label><input id="expenseAmount" type="number" min="0" step="0.01" placeholder="Ex. 32,50"></div></div><button class="btn full" id="addExpense">＋ Ajouter la dépense</button></div>
+</section>
+<section id="month" class="view"><h2>Mon budget et mes prélèvements</h2><div class="panel"><div class="fieldgrid"><div class="field"><label for="monthName">Mois</label><input id="monthName" type="month"></div><div class="field"><label for="startBudget">Budget disponible (€)</label><input id="startBudget" type="number" min="0" step="0.01" placeholder="Ex. 1197"></div><div class="field"><label for="weekly">Enveloppe par semaine (€)</label><input id="weekly" type="number" min="0" step="0.01" placeholder="Ex. 174"></div><div class="field"><label for="pleasure">Compte plaisirs / semaine (€)</label><input id="pleasure" type="number" min="0" step="0.01" placeholder="Ex. 50"></div><div class="field"><label for="goal">Objectif restant fin de mois (€)</label><input id="goal" type="number" min="0" step="0.01" placeholder="Ex. 300"></div></div><button class="btn full" id="saveMonth">Enregistrer le mois</button></div><h2>Prélèvements à suivre</h2><div class="panel"><div class="fieldgrid"><div class="field"><label for="payName">Nom du prélèvement</label><input id="payName" placeholder="Ex. Assurance"></div><div class="field"><label for="payAmount">Montant (€)</label><input id="payAmount" type="number" min="0" step="0.01" placeholder="Ex. 45"></div></div><button class="btn full" id="addPay">+ Ajouter un prélèvement</button><div id="paymentsList"></div><p class="notice">Cocher = payé. Cette liste est un suivi uniquement : aucun montant n'est retiré du budget disponible.</p></div></section>
+<section id="expenses" class="view"><h2>Mes dépenses</h2><div class="panel"><div class="row"><h3>Historique de mes dépenses</h3><span class="badge">Ce mois-ci</span></div><div id="expensesList"></div></div><h2>Dépenses semaine par semaine</h2><div class="panel"><div class="row"><h3>Suivi hebdomadaire</h3><span class="badge">Par semaine</span></div><div id="weeklyExpenses"><div class="empty">Aucune dépense enregistrée.</div></div><p class="notice">Chaque dépense est classée dans sa semaine, du lundi au dimanche. Ce récapitulatif ne déduit rien une deuxième fois.</p></div><div class="panel"><div class="row"><span class="muted">Total des dépenses</span><strong id="expenseTotal">0,00 €</strong></div><div class="row" style="margin-top:8px"><span class="muted">Budget restant</span><strong class="teal" id="expenseRemaining">0,00 €</strong></div></div></section>
+<section id="backup" class="view"><h2>Sauvegarde et protection</h2><div class="panel"><h3>Sauvegarder mes données</h3><p class="small muted">Enregistre un fichier de sauvegarde sur ton téléphone. Pense à le faire régulièrement.</p><button class="btn full" id="exportBtn">Exporter ma sauvegarde</button><div class="field" style="margin-top:12px"><label for="importFile">Restaurer une sauvegarde</label><input id="importFile" type="file" accept=".mbak,.json,application/json"></div></div>
+<div class="panel"><h3>Sauvegarde automatique Google Drive</h3><p class="small muted">Connecte ton compte Google pour sauvegarder automatiquement tes données sur Google Drive lorsque l’application est ouverte et connectée à Internet. Le code PIN n’est jamais envoyé.</p><button class="btn full" id="driveConnect">Connecter Google Drive</button><p id="driveStatus" class="small muted" role="status">Google Drive n’est pas encore connecté.</p></div>
+<div class="panel"><h3>Protection par code PIN</h3><label class="row" style="justify-content:flex-start;gap:10px;margin:12px 0"><input type="checkbox" class="check" id="pinEnabled"><span>Demander le code PIN à l'ouverture</span></label><div id="pinSetup" class="hidden"><div class="field"><label for="newPin">Nouveau code PIN (6 chiffres)</label><input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="6 chiffres"></div><button class="btn full" id="savePin">Enregistrer le code PIN</button></div><p id="pinStatus" class="small muted">Protection désactivée.</p><p class="notice">Le code PIN est une protection locale simple sur cet appareil, pas un chiffrement des données.</p></div><div class="panel"><h3>Gestion des données</h3><button class="btn secondary full" id="resetBtn">Effacer toutes les données</button><p class="notice">Cette action est définitive. Exporte une sauvegarde avant de l'utiliser.</p></div></section>
+</div>
+<nav class="tabs"><button class="active" data-view="dashboard"><span>⌂</span>Accueil</button><button data-view="expenses"><span>↘</span>Dépenses</button><button data-view="month"><span>▤</span>Prélèvements</button><button data-view="backup"><span>▣</span>Sauvegarde</button></nav><div class="toast" id="toast"></div>
+<script>
+const KEY='monBudgetClean_v1',PLEASURE_KEY='monBudgetPleasureAccount_v1',PIN_KEY='monBudgetCleanPin_v1',PIN_ON='monBudgetCleanPinEnabled_v1',ARCHIVE_KEY='monBudgetImportedMonths_v2';
+const $=id=>document.getElementById(id),money=n=>(Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}),num=v=>Math.max(0,Number(v)||0);
+const blank=()=>({month:new Date().toISOString().slice(0,7),budget:'',weekly:'',pleasure:'',goal:'',payments:[],expenses:[]});
+function loadImportedMonths(){try{const x=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(e){return {}}}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return {...blank(),...x,payments:Array.isArray(x.payments)?x.payments:(Array.isArray(x.bills)?x.bills:[]),expenses:Array.isArray(x.expenses)?x.expenses:[]}}catch(e){return blank()}}
+function loadPleasureAccount(){try{const v=JSON.parse(localStorage.getItem(PLEASURE_KEY)||'{"transfers":[]}');return {transfers:Array.isArray(v.transfers)?v.transfers:[]}}catch(e){return {transfers:[]}}}
+let importedMonths=loadImportedMonths(),data=load(),pleasureAccount=loadPleasureAccount();
+function pleasureBalance(){return pleasureAccount.transfers.reduce((s,x)=>s+num(x.amount),0)}
+function spent(){return data.expenses.reduce((s,x)=>s+num(x.amount),0)}
+function remaining(){return num(data.budget)-spent()}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function savePleasureAccount(){localStorage.setItem(PLEASURE_KEY,JSON.stringify(pleasureAccount));render();scheduleDriveBackup()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));if(Object.keys(importedMonths).length){importedMonths[data.month]={...data};localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths))}render();scheduleDriveBackup()}
+function switchMonth(month){if(!month)return;if(data.month&&Object.keys(importedMonths).length){importedMonths[data.month]={...data};localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths))}data=importedMonths[month]?{...blank(),...importedMonths[month],month}:{...blank(),month};save()}
+function parseFrenchDate(value){if(!value)return new Date();const m=String(value).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),12):new Date()}
+function isoWeekKey(date){const d=new Date(date);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const year=d.getFullYear(),first=new Date(year,0,4);first.setDate(first.getDate()+3-(first.getDay()+6)%7);return year+'-W'+String(1+Math.round((d-first)/604800000)).padStart(2,'0')}
+function weekLabel(date){const d=new Date(date),day=(d.getDay()+6)%7,monday=new Date(d);monday.setDate(d.getDate()-day);monday.setHours(12,0,0,0);const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);return 'Du '+monday.toLocaleDateString('fr-FR')+' au '+sunday.toLocaleDateString('fr-FR')}
+function refreshPin(){const on=localStorage.getItem(PIN_ON)==='1';$('pinEnabled').checked=on;$('pinSetup').classList.toggle('hidden',!on);$('pinStatus').textContent=on?'Protection activée. Le code sera demandé à la prochaine ouverture.':'Protection désactivée.'}
+function render(){
+ $('monthName').value=data.month||'';$('dashboardMonth').value=data.month||'';$('startBudget').value=data.budget??'';$('weekly').value=data.weekly??'';$('pleasure').value=data.pleasure??'';$('goal').value=data.goal??'';
+ $('remaining').textContent=money(remaining());$('spent').textContent=money(spent());$('pleasureDisplay').textContent=data.pleasure===''?'—':money(data.pleasure);$('pleasureBalance').textContent=money(pleasureBalance());
+ $('progressBar').style.width=Math.min(100,num(data.budget)?spent()/num(data.budget)*100:0)+'%';$('spentCaption').textContent=money(spent())+' dépensé';$('availableCaption').textContent=money(remaining())+' disponible';$('expenseTotal').textContent=money(spent());$('expenseRemaining').textContent=money(remaining());
+ const tl=$('pleasureTransfersList');tl.innerHTML=pleasureAccount.transfers.length?'':'<div class="empty">Aucun versement enregistré.</div>';pleasureAccount.transfers.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(x=>{const d=document.createElement('div');d.className='item';d.innerHTML='<div class="itemmain"><div class="itemname">Versement compte plaisirs</div><div class="itemsub">'+(x.date?new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR'):'')+'</div></div><div class="itemamount">'+money(x.amount)+'</div><button class="iconbtn" style="width:34px;height:34px">×</button>';d.querySelector('button').onclick=()=>{if(confirm('Supprimer ce versement ?')){pleasureAccount.transfers=pleasureAccount.transfers.filter(y=>y.id!==x.id);savePleasureAccount()}};tl.append(d)});
+ $('paymentsList').innerHTML=data.payments.length?'':'<div class="empty">Aucun prélèvement ajouté pour le moment.</div>';data.payments.forEach((p,i)=>{const d=document.createElement('div');d.className='item '+(p.paid?'paid':'');d.innerHTML='<input class="check" type="checkbox" '+(p.paid?'checked':'')+' aria-label="Prélèvement payé"><div class="itemmain"><div class="itemname"></div><div class="itemsub">'+(p.paid?'Payé':'À payer')+'</div></div><div class="itemamount">'+money(p.amount)+'</div><button class="iconbtn" style="width:34px;height:34px">×</button>';d.querySelector('.itemname').textContent=p.name;d.querySelector('input').onchange=e=>{data.payments[i].paid=e.target.checked;save()};d.querySelector('button').onclick=()=>{if(confirm('Supprimer ce prélèvement ?')){data.payments.splice(i,1);save()}};$('paymentsList').append(d)});
+ $('expensesList').innerHTML=data.expenses.length?'':'<div class="empty">Aucune dépense enregistrée.</div>';data.expenses.forEach((x,i)=>{const d=document.createElement('div');d.className='item';d.innerHTML='<div class="itemmain"><div class="itemname"></div><div class="itemsub">'+(x.date||'')+'</div></div><div class="itemamount">'+money(x.amount)+'</div><button class="iconbtn" style="width:34px;height:34px">×</button>';d.querySelector('.itemname').textContent=x.name||x.detail||'Dépense';d.querySelector('button').onclick=()=>{if(confirm('Supprimer cette dépense ?')){data.expenses.splice(i,1);save()}};$('expensesList').append(d)});
+ const groups={};data.expenses.forEach(x=>{const dt=x.dateISO?new Date(x.dateISO+'T12:00:00'):parseFrenchDate(x.date),key=isoWeekKey(dt);if(!groups[key])groups[key]={label:weekLabel(dt),total:0,count:0};groups[key].total+=num(x.amount);groups[key].count++});
+ const mv=data.month||new Date().toISOString().slice(0,7),parts=mv.split('-').map(Number),first=new Date(parts[0],parts[1]-1,1,12),last=new Date(parts[0],parts[1],0,12);const firstMonday=new Date(first);firstMonday.setDate(first.getDate()-((first.getDay()+6)%7));
+ const home=$('weeklyHome');home.innerHTML='';let currentWeekTotal=0;
+ for(let monday=new Date(firstMonday),idx=1;monday<=last;monday.setDate(monday.getDate()+7),idx++){const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);const g=groups[isoWeekKey(monday)]||{total:0,count:0},inMonth=monday.getMonth()===first.getMonth()?monday:first,end=sunday.getMonth()===first.getMonth()?sunday:last,label='Semaine '+idx+' · '+inMonth.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' au '+end.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}),limit=num(data.weekly),left=limit-g.total;if(new Date()>=inMonth&&new Date()<=end)currentWeekTotal=g.total;const d=document.createElement('div');d.className='weekline';d.innerHTML='<div class="row"><strong>'+label+'</strong><strong class="itemamount">'+money(g.total)+' dépensé</strong></div><div class="progress"><i style="width:'+(limit?Math.min(100,g.total/limit*100):0)+'%"></i></div><div class="row small muted"><span>'+g.count+' dépense(s)</span><span class="'+(left<0?'negative':'')+'">'+(limit?'Reste : '+money(left):'Enveloppe non définie')+'</span></div>';home.append(d)}
+ $('weekRemaining').textContent=data.weekly===''?'—':money(num(data.weekly)-currentWeekTotal);const we=$('weeklyExpenses');we.innerHTML=Object.keys(groups).length?'':'<div class="empty">Aucune dépense enregistrée.</div>';Object.keys(groups).sort().reverse().forEach(k=>{const g=groups[k],d=document.createElement('div');d.className='item';d.innerHTML='<div class="itemmain"><div class="itemname">'+g.label+'</div><div class="itemsub">'+g.count+' dépense(s)</div></div><div class="itemamount teal">'+money(g.total)+'</div>';we.append(d)});refreshPin()
+}
+// Google Drive : connexion lancée directement par le clic de l'utilisateur.
+// Avec le flux JavaScript de Google, le jeton reste temporaire dans cette page.
+const GOOGLE_CLIENT_ID='716912739682-86fpgrmjkm1c4tj36fs8bhk47khmefg7.apps.googleusercontent.com';
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+const DRIVE_FOLDER_NAME='Mon Budget - Sauvegardes automatiques';
+const DRIVE_FILE_NAME='mon-budget-sauvegarde-automatique.json';
+const DRIVE_PENDING_KEY='monBudgetDriveBackupPending_v1';
+const DRIVE_EVER_CONNECTED_KEY='monBudgetDriveEverConnected_v1';
+let driveToken=null,driveTokenClient=null,driveFileId=null,driveFolderId=null,driveTimer=null,driveBusy=false;
+function driveStatus(message){$('driveStatus').textContent=message}
+function scheduleDriveBackup(){
+ localStorage.setItem(DRIVE_PENDING_KEY,String(Date.now()));
+ clearTimeout(driveTimer);
+ if(!driveToken){driveStatus('Données enregistrées sur cet appareil. Reconnecte Google Drive pour les sauvegarder en ligne.');return}
+ driveTimer=setTimeout(()=>uploadDriveBackup().catch(e=>{console.error(e);driveStatus('Sauvegarde en attente : '+e.message)}),900)
+}
+function getDriveToken(){
+ return new Promise((resolve,reject)=>{
+  if(!window.google?.accounts?.oauth2){reject(new Error('Le service Google ne s’est pas chargé. Recharge la page, puis réessaie.'));return}
+  let finished=false;
+  const finish=(fn,value)=>{if(finished)return;finished=true;clearTimeout(timer);fn(value)};
+  const timer=setTimeout(()=>finish(reject,new Error('Google n’a pas répondu. Vérifie la fenêtre de connexion ou les fenêtres pop-up de Chrome.')),90000);
+  try{
+   driveTokenClient=google.accounts.oauth2.initTokenClient({
+    client_id:GOOGLE_CLIENT_ID,
+    scope:DRIVE_SCOPE,
+    include_granted_scopes:true,
+    callback:response=>{
+     if(response.error){finish(reject,new Error(response.error_description||response.error));return}
+     if(!response.access_token){finish(reject,new Error('Google n’a pas fourni de jeton.'));return}
+     driveToken=response.access_token;
+     localStorage.setItem(DRIVE_EVER_CONNECTED_KEY,'1');
+     finish(resolve,driveToken)
+    },
+    error_callback:error=>{
+     const type=error?.type||'';
+     const message=type==='popup_failed_to_open'?'La fenêtre Google a été bloquée. Autorise les fenêtres pop-up pour courtayd-blip.github.io.':type==='popup_closed'?'La fenêtre Google a été fermée avant la validation.':'La fenêtre de connexion Google n’a pas pu s’ouvrir.';
+     finish(reject,new Error(message))
+    }
+   });
+   // L'appel est fait pendant le clic sur le bouton : Google exige ce geste utilisateur.
+   driveTokenClient.requestAccessToken();
+  }catch(error){finish(reject,error)}
+ })
+}
+async function driveRequest(url,options={}){
+ const response=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+driveToken}});
+ if(response.status===401){driveToken=null;throw new Error('La session Google a expiré. Clique sur « Reconnecter Google Drive ».')}
+ if(!response.ok){const detail=await response.text();throw new Error('Google Drive ('+response.status+') : '+detail)}
+ return response.status===204?null:response.json()
+}
+async function findOrCreateDriveFolder(){
+ if(driveFolderId)return driveFolderId;
+ const query=encodeURIComponent("name='"+DRIVE_FOLDER_NAME+"' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+ const found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+query+'&fields=files(id,name)');
+ if(found.files?.length)driveFolderId=found.files[0].id;
+ else{const created=await driveRequest('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:DRIVE_FOLDER_NAME,mimeType:'application/vnd.google-apps.folder'})});driveFolderId=created.id}
+ return driveFolderId
+}
+async function uploadDriveBackup(){
+ if(!driveToken||driveBusy)return;
+ driveBusy=true;
+ const pending=localStorage.getItem(DRIVE_PENDING_KEY);
+ driveStatus('Sauvegarde Google Drive en cours…');
+ try{
+  const folder=await findOrCreateDriveFolder();
+  if(!driveFileId){const query=encodeURIComponent("name='"+DRIVE_FILE_NAME+"' and '"+folder+"' in parents and trashed=false");const found=await driveRequest('https://www.googleapis.com/drive/v3/files?q='+query+'&fields=files(id)');if(found.files?.length)driveFileId=found.files[0].id}
+  const payload=JSON.stringify({app:'Mon Budget',version:2,savedAt:new Date().toISOString(),data,pleasureAccount});
+  if(driveFileId){await driveRequest('https://www.googleapis.com/upload/drive/v3/files/'+driveFileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:payload})}
+  else{
+   const boundary='mbbackupboundary';
+   const metadata={name:DRIVE_FILE_NAME,mimeType:'application/json',parents:[folder]};
+   const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+payload+'\r\n--'+boundary+'--';
+   const created=await driveRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});
+   driveFileId=created.id
+  }
+  if(pending&&localStorage.getItem(DRIVE_PENDING_KEY)===pending)localStorage.removeItem(DRIVE_PENDING_KEY);
+  driveStatus('Sauvegarde Google Drive confirmée : '+new Date().toLocaleString('fr-FR'));
+ }catch(error){driveStatus('Échec de la sauvegarde : '+error.message);throw error}
+ finally{driveBusy=false}
+}
+$('driveConnect').textContent=localStorage.getItem(DRIVE_EVER_CONNECTED_KEY)==='1'?'Reconnecter Google Drive':'Connecter Google Drive';
+$('driveConnect').onclick=async()=>{
+ const button=$('driveConnect');
+ button.disabled=true;
+ try{
+  driveStatus('Ouverture de la connexion Google…');
+  await getDriveToken();
+  button.textContent='Reconnecter Google Drive';
+  driveStatus('Compte Google autorisé. Envoi de la sauvegarde…');
+  await uploadDriveBackup();
+  toast('Sauvegarde Google Drive effectuée');
+ }catch(error){console.error(error);driveStatus('Connexion impossible : '+error.message)}
+ finally{button.disabled=false}
+};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.view));function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.tabs button').forEach(v=>v.classList.toggle('active',v.dataset.view===id));window.scrollTo(0,0)}
+$('settingsShortcut').onclick=()=>show('backup');$('dashboardMonth').onchange=()=>switchMonth($('dashboardMonth').value);
+$('saveMonth').onclick=()=>{data.month=$('monthName').value;data.budget=$('startBudget').value;data.weekly=$('weekly').value;data.pleasure=$('pleasure').value;data.goal=$('goal').value;save();toast('Mois enregistré')};
+$('addPay').onclick=()=>{const name=$('payName').value.trim(),amount=$('payAmount').value;if(!name||amount===''){toast('Indique un nom et un montant');return}data.payments.push({name,amount:num(amount),paid:false});$('payName').value='';$('payAmount').value='';save();toast('Prélèvement ajouté')};
+$('addPleasureTransfer').onclick=()=>{const amount=num($('pleasureTransferAmount').value),date=$('pleasureTransferDate').value||new Date().toISOString().slice(0,10);if(amount<=0){toast('Indique un montant supérieur à 0 €');return}pleasureAccount.transfers.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),amount,date});$('pleasureTransferDate').value='';savePleasureAccount();toast('Versement ajouté au compte plaisirs')};
+$('addExpense').onclick=()=>{const name=$('expenseName').value.trim(),amount=$('expenseAmount').value;if(!name||amount===''){toast('Indique une dépense et un montant');return}data.expenses.push({name,amount:num(amount),date:new Date().toLocaleDateString('fr-FR'),dateISO:new Date().toISOString().slice(0,10)});$('expenseName').value='';$('expenseAmount').value='';save();toast('Dépense ajoutée')};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({data,pleasureAccount,pinEnabled:localStorage.getItem(PIN_ON)==='1',pin:localStorage.getItem(PIN_KEY)||''},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mon-budget-sauvegarde.json';a.click();URL.revokeObjectURL(a.href);toast('Sauvegarde exportée')};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(obj.data){data={...blank(),...obj.data};if(Array.isArray(obj.data.bills)&&!Array.isArray(obj.data.payments))data.payments=obj.data.bills;if(obj.pleasureAccount&&Array.isArray(obj.pleasureAccount.transfers)){pleasureAccount={transfers:obj.pleasureAccount.transfers};localStorage.setItem(PLEASURE_KEY,JSON.stringify(pleasureAccount))}else if(Array.isArray(obj.data.pleasures)){pleasureAccount={transfers:obj.data.pleasures};localStorage.setItem(PLEASURE_KEY,JSON.stringify(pleasureAccount))}if(obj.pin)localStorage.setItem(PIN_KEY,obj.pin);if(obj.pinEnabled)localStorage.setItem(PIN_ON,'1');else localStorage.removeItem(PIN_ON);save();toast('Sauvegarde restaurée')}else throw Error('format')}catch(err){console.error(err);alert('Impossible de restaurer ce fichier : format invalide ou données endommagées.')}finally{e.target.value=''}};
+$('pinEnabled').onchange=e=>{if(e.target.checked){$('pinSetup').classList.remove('hidden');$('pinStatus').textContent='Choisis un code PIN à 6 chiffres puis enregistre-le.';e.target.checked=false}else{localStorage.removeItem(PIN_ON);refreshPin();toast('Code PIN désactivé')}};
+$('savePin').onclick=()=>{const p=$('newPin').value;if(!/^\d{6}$/.test(p)){alert('Le code doit contenir exactement 6 chiffres.');return}localStorage.setItem(PIN_KEY,p);localStorage.setItem(PIN_ON,'1');$('newPin').value='';refreshPin();toast('Code PIN activé')};
+$('resetBtn').onclick=()=>{if(confirm('Effacer toutes les données de Mon Budget sur cet appareil ?')){localStorage.removeItem(KEY);localStorage.removeItem(PIN_KEY);localStorage.removeItem(PIN_ON);data=blank();render();toast('Données effacées')}};
+function checkLock(){if(localStorage.getItem(PIN_ON)==='1')$('lock').classList.add('show')}
+$('unlockBtn').onclick=()=>{if($('unlockPin').value===localStorage.getItem(PIN_KEY)){$('lock').classList.remove('show');$('unlockPin').value='';$('lockError').textContent=''}else $('lockError').textContent='Code incorrect.'};$('unlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlockBtn').click()});
+render();checkLock();
+window.addEventListener('load',()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});if(localStorage.getItem(DRIVE_EVER_CONNECTED_KEY)==='1')driveStatus('Pour cette session, clique sur « Reconnecter Google Drive » afin d’autoriser la sauvegarde.');else driveStatus('Connecte Google Drive pour activer la sauvegarde automatique.')});
+window.addEventListener('online',()=>{if(driveToken&&localStorage.getItem(DRIVE_PENDING_KEY))uploadDriveBackup().catch(e=>console.error(e))});
+</script>
+</body></html>
