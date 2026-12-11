@@ -3,31 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#081b2b">
+<meta name="theme-color" content="#071725">
 <meta name="description" content="Mon Budget — suivi simple et lisible de votre budget mensuel.">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Mon Budget</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-:root{--bg:#071725;--panel:#10283a;--panel2:#142f43;--line:#24465b;--text:#f2f8fb;--muted:#a9bfcc;--teal:#36d6c3;--teal2:#9af3e8;--danger:#ff8c91;--ok:#70e0b0;--shadow:0 12px 30px #020b1280}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#071725,#0a2031 55%,#071725);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:18px 16px 100px}
-header{display:flex;align-items:center;justify-content:space-between;margin:5px 0 22px}.brand{display:flex;gap:11px;align-items:center}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#66eddd,#16a99f);display:grid;place-items:center;color:#06212b;font-weight:900;font-size:21px;box-shadow:0 5px 18px #25c9b544}.brand h1{font-size:21px;margin:0;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:12px}.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);width:42px;height:42px;border-radius:14px;font-size:19px}
-h2{font-size:19px;margin:24px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}
-.hero{background:linear-gradient(145deg,#123b4c,#102b40 70%);border:1px solid #286276;border-radius:24px;padding:21px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-75px;top:-95px;background:#42dfd31c}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--teal2);font-weight:700}.amount{font-size:clamp(35px,9vw,48px);font-weight:800;letter-spacing:-1.5px;margin:5px 0 2px}.hero p{margin:0;color:#c0d5df;font-size:13px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:12px}.stat{background:#10283a;border:1px solid var(--line);border-radius:18px;padding:15px;min-width:0}.stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:21px;font-weight:750;margin-top:4px;overflow-wrap:anywhere}.teal{color:var(--teal2)}.negative{color:var(--danger)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:16px;margin-top:13px;box-shadow:0 7px 20px #020b1233}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input,.field select{width:100%;border:1px solid #31546a;border-radius:12px;padding:12px;background:#091e2d;color:var(--text);outline:none}.field input:focus{border-color:var(--teal);box-shadow:0 0 0 3px #36d6c322}
-.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--teal);color:#06232b;font-weight:750}.btn.secondary{background:#1b4055;color:var(--text);border:1px solid #31566a}.btn.danger{background:#482a36;color:#ffd9dc;border:1px solid #78404c}.btn.full{width:100%;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.tabs{position:fixed;bottom:0;left:0;right:0;background:#081a29f2;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-.tabs button{flex:1;max-width:150px;border:0;background:transparent;color:#9eb4c2;padding:7px 3px;border-radius:12px;font-size:11px}.tabs button span{display:block;font-size:19px;margin-bottom:2px}.tabs button.active{background:#15394a;color:var(--teal2)}
-.view{display:none}.view.active{display:block}
-.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #244357}.item:last-child{border-bottom:0;padding-bottom:0}.item:first-child{padding-top:2px}.itemmain{flex:1;min-width:0}.itemname{font-weight:650;overflow-wrap:anywhere}.itemsub{font-size:12px;color:var(--muted)}.itemamount{font-weight:750;white-space:nowrap}.check{width:22px;height:22px;accent-color:var(--teal);flex-shrink:0}.paid{opacity:.62}.paid .itemname{text-decoration:line-through}.empty{padding:18px 4px;color:var(--muted);text-align:center;font-size:14px}
-.progress{height:9px;background:#071b29;border-radius:20px;overflow:hidden;margin-top:9px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,#1fb6ad,#8af0df);border-radius:20px;width:0}
-.badge{font-size:11px;border-radius:30px;padding:4px 8px;background:#163e4d;color:var(--teal2);white-space:nowrap}
-.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
-#lock{position:fixed;inset:0;background:#061521;z-index:20;display:none;align-items:center;justify-content:center;padding:24px}#lock.show{display:flex}.lockbox{width:min(100%,360px);text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px}.lockbox input{text-align:center;font-size:24px;letter-spacing:8px;margin:12px 0}
-.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#d7fff8;color:#06232b;padding:10px 16px;border-radius:30px;font-weight:700;font-size:13px;z-index:30;display:none;box-shadow:var(--shadow)}
-@media(max-width:420px){.app{padding-left:13px;padding-right:13px}.panel{padding:14px}.fieldgrid{gap:9px}.stat{padding:13px}.stat .value{font-size:19px}}
+:root{--bg:#071725;--panel:#10283a;--panel2:#142f43;--line:#28566a;--text:#f2fbfc;--muted:#a9c5cf;--teal:#36d6c3;--teal2:#9af3e8;--danger:#ff8c91;--ok:#70e0b0;--shadow:0 12px 30px #020b1280;--radius:21px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% -10%,#0a5260 0,transparent 36%),radial-gradient(ellipse at 95% 35%,#0b4054 0,transparent 40%),linear-gradient(145deg,#061522,#0a2638 55%,#071725);color:var(--text);font:15px/1.48 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:980px;margin:auto;padding:18px 16px 110px}
+header{display:flex;align-items:center;justify-content:space-between;margin:5px 0 22px}.brand{display:flex;gap:12px;align-items:center}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#9af3e8,#20b9ad 65%,#087e83);display:grid;place-items:center;color:#06232b;font-weight:900;font-size:23px;box-shadow:0 5px 18px #25c9b544}.brand h1{font-size:23px;margin:0;letter-spacing:-.4px}.brand small{display:block;color:var(--muted);font-size:12px}.iconbtn{border:1px solid var(--line);background:linear-gradient(145deg,#153b50,#10283a);color:var(--teal2);width:44px;height:44px;border-radius:15px;font-size:19px}
+h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}
+.hero{background:linear-gradient(135deg,#123f52 0%,#104257 48%,#102b40 100%);border:1px solid #347286;border-radius:25px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-75px;top:-115px;background:#42dfd326;border:1px solid #8af0df22}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--teal2);font-weight:750}.amount{font-size:clamp(35px,8vw,48px);font-weight:850;letter-spacing:-1.6px;margin:5px 0 3px}.hero p{margin:0;color:#c0dce2;font-size:13px;max-width:580px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:12px}.stat{background:linear-gradient(145deg,#123348,#10283a);border:1px solid var(--line);border-radius:18px;padding:15px;min-width:0;box-shadow:0 7px 20px #020b1233}.stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:clamp(17px,2.4vw,22px);font-weight:780;margin-top:5px;overflow-wrap:anywhere}.teal{color:var(--teal2)}.negative{color:var(--danger)}
+.panel{background:linear-gradient(145deg,#123247f2,#0e2638f5);border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:13px;box-shadow:0 7px 20px #020b1233}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input,.field select{width:100%;border:1px solid #315c70;border-radius:13px;padding:12px;background:#091e2d;color:var(--text);outline:none}.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #36d6c322}
+.btn{border:0;border-radius:13px;padding:12px 16px;background:linear-gradient(135deg,#70eadb,#29c3b5);color:#06232b;font-weight:800;box-shadow:0 5px 15px #1bc7b52b}.btn.secondary{background:#1b4055;color:var(--text);border:1px solid #31566a;box-shadow:none}.btn.danger{background:#482a36;color:#ffd9dc;border:1px solid #78404c;box-shadow:none}.btn.full{width:100%;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#081a29f5;backdrop-filter:blur(16px);border-top:1px solid #28566a;display:flex;justify-content:center;z-index:5;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));box-shadow:0 -8px 25px #020b1266}.tabs button{flex:1;max-width:180px;border:0;background:transparent;color:#9eb9c4;padding:8px 3px;border-radius:13px;font-size:11px;font-weight:650}.tabs button span{display:block;font-size:20px;margin-bottom:2px}.tabs button.active{background:linear-gradient(145deg,#17495a,#123649);color:var(--teal2);box-shadow:inset 0 0 0 1px #3a7d86}
+.view{display:none}.view.active{display:block}.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #24495b}.item:last-child{border-bottom:0;padding-bottom:0}.item:first-child{padding-top:2px}.itemmain{flex:1;min-width:0}.itemname{font-weight:650;overflow-wrap:anywhere}.itemsub{font-size:12px;color:var(--muted)}.itemamount{font-weight:750;white-space:nowrap}.check{width:22px;height:22px;accent-color:var(--teal);flex-shrink:0}.paid{opacity:.62}.paid .itemname{text-decoration:line-through}.empty{padding:18px 4px;color:var(--muted);text-align:center;font-size:14px}
+.progress{height:10px;background:#071b29;border-radius:20px;overflow:hidden;margin-top:10px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,#1fb6ad,#8af0df);border-radius:20px;width:0}.badge{font-size:11px;border-radius:30px;padding:5px 10px;background:#164253;color:var(--teal2);white-space:nowrap;border:1px solid #286273}.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+#lock{position:fixed;inset:0;background:#061521;z-index:20;display:none;align-items:center;justify-content:center;padding:24px}#lock.show{display:flex}.lockbox{width:min(100%,360px);text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px}.lockbox input{text-align:center;font-size:24px;letter-spacing:8px;margin:12px 0}.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#d7fff8;color:#06232b;padding:10px 16px;border-radius:30px;font-weight:750;font-size:13px;z-index:30;display:none;box-shadow:var(--shadow)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.app{padding-left:13px;padding-right:13px}.panel{padding:14px}}@media(max-width:390px){.fieldgrid{gap:9px}.stat{padding:13px}.tabs button{font-size:10px}}
 </style>
 </head>
 <body>
@@ -60,10 +55,19 @@ h2{font-size:19px;margin:24px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
   <div class="row"><h3>À retenir</h3><span class="badge">Ce mois-ci</span></div>
   <p class="small muted" style="margin:0">Le budget disponible est le montant que tu saisis après tes prélèvements. Les prélèvements cochés ne sont jamais déduits une seconde fois. Seules les dépenses ajoutées ici diminuent le disponible.</p>
  </div>
+
+ <h2>Ajouter une dépense</h2>
+ <div class="panel">
+  <div class="fieldgrid">
+   <div class="field"><label for="expenseName">Détail de la dépense</label><input id="expenseName" placeholder="Ex. Courses"></div>
+   <div class="field"><label for="expenseAmount">Montant (€)</label><input id="expenseAmount" type="number" min="0" step="0.01" placeholder="Ex. 32,50"></div>
+  </div>
+  <button class="btn full" id="addExpense">＋ Ajouter la dépense</button>
+ </div>
 </section>
 
 <section id="month" class="view">
- <h2>Paramètres du mois</h2>
+ <h2>Mon budget et mes prélèvements</h2>
  <div class="panel">
   <div class="fieldgrid">
    <div class="field"><label for="monthName">Mois</label><input id="monthName" type="month"></div>
@@ -89,11 +93,7 @@ h2{font-size:19px;margin:24px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
 <section id="expenses" class="view">
  <h2>Mes dépenses</h2>
  <div class="panel">
-  <div class="fieldgrid">
-   <div class="field"><label for="expenseName">Dépense</label><input id="expenseName" placeholder="Ex. Courses"></div>
-   <div class="field"><label for="expenseAmount">Montant (€)</label><input id="expenseAmount" type="number" min="0" step="0.01" placeholder="Ex. 32,50"></div>
-  </div>
-  <button class="btn full" id="addExpense">+ Ajouter une dépense</button>
+  <div class="row"><h3>Historique de mes dépenses</h3><span class="badge">Ce mois-ci</span></div>
   <div id="expensesList"></div>
  </div>
  <h2>Dépenses semaine par semaine</h2>
@@ -133,9 +133,9 @@ h2{font-size:19px;margin:24px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
 </div>
 <nav class="tabs">
  <button class="active" data-view="dashboard"><span>⌂</span>Accueil</button>
- <button data-view="month"><span>▤</span>Mon mois</button>
  <button data-view="expenses"><span>↘</span>Dépenses</button>
- <button data-view="backup"><span>⚙</span>Sauvegarde</button>
+ <button data-view="month"><span>▤</span>Prélèvements</button>
+ <button data-view="backup"><span>▣</span>Sauvegarde</button>
 </nav>
 <div class="toast" id="toast"></div>
 <script>
