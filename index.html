@@ -330,6 +330,8 @@ $('savePin').onclick=()=>{const p=$('newPin').value;if(!/^\d{6}$/.test(p)){alert
 $('resetBtn').onclick=()=>{if(confirm('Effacer toutes les données de Mon Budget sur cet appareil ?')){localStorage.removeItem(KEY);localStorage.removeItem(PIN_KEY);localStorage.removeItem(PIN_ON);data=blank();render();toast('Données effacées')}};
 function checkLock(){if(localStorage.getItem(PIN_ON)==='1')$('lock').classList.add('show')}
 $('unlockBtn').onclick=()=>{if($('unlockPin').value===localStorage.getItem(PIN_KEY)){$('lock').classList.remove('show');$('unlockPin').value='';$('lockError').textContent=''}else $('lockError').textContent='Code incorrect.'};$('unlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlockBtn').click()});
+const todayLocal=new Date(),currentMonthKey=todayLocal.getFullYear()+'-'+String(todayLocal.getMonth()+1).padStart(2,'0');
+if(data.month!==currentMonthKey)switchMonth(currentMonthKey);
 render();checkLock();
 window.addEventListener('load',()=>{
  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
