@@ -64,17 +64,21 @@ function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return {
 function loadPleasureAccount(){try{const v=JSON.parse(localStorage.getItem(PLEASURE_KEY)||'{"transfers":[]}');return {transfers:Array.isArray(v.transfers)?v.transfers:[]}}catch(e){return {transfers:[]}}}
 let importedMonths=loadImportedMonths(),data=load(),pleasureAccount=loadPleasureAccount();
 function loadRecurringPayments(){
+ let saved=[];
  try{
-  const saved=JSON.parse(localStorage.getItem(RECURRING_PAYMENTS_KEY)||'null');
-  if(Array.isArray(saved))return saved;
+  const parsed=JSON.parse(localStorage.getItem(RECURRING_PAYMENTS_KEY)||'[]');
+  if(Array.isArray(parsed))saved=parsed;
  }catch(e){}
- const all=[...(data.payments||[])];
+ // Toujours compléter la liste récurrente avec les prélèvements déjà présents
+ // dans le mois courant et les archives, même si une ancienne version a
+ // enregistré par erreur une liste récurrente vide.
+ const all=[...saved,...(data.payments||[])];
  Object.values(importedMonths||{}).forEach(m=>{if(Array.isArray(m?.payments))all.push(...m.payments)});
  const unique=new Map();
- all.forEach(p=>{const name=String(p.name||'').trim(),amount=num(p.amount),key=name.toLocaleLowerCase('fr-FR')+'|'+amount;if(name&&!unique.has(key))unique.set(key,{id:'rp-'+Math.random().toString(36).slice(2,10),name,amount})});
- const migrated=[...unique.values()];
- localStorage.setItem(RECURRING_PAYMENTS_KEY,JSON.stringify(migrated));
- return migrated;
+ all.forEach(p=>{const name=String(p.name||'').trim(),amount=num(p.amount),key=name.toLocaleLowerCase('fr-FR')+'|'+amount;if(name&&!unique.has(key))unique.set(key,{id:p.id||'rp-'+Math.random().toString(36).slice(2,10),name,amount})});
+ const merged=[...unique.values()];
+ localStorage.setItem(RECURRING_PAYMENTS_KEY,JSON.stringify(merged));
+ return merged;
 }
 let recurringPayments=loadRecurringPayments();
 function saveRecurringPayments(){localStorage.setItem(RECURRING_PAYMENTS_KEY,JSON.stringify(recurringPayments))}
