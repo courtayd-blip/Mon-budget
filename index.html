@@ -159,10 +159,19 @@ function restoreSupabaseBackup(payload){
  if(!Array.isArray(data.expenses))data.expenses=[];
  pleasureAccount={transfers:Array.isArray(payload.pleasureAccount?.transfers)?payload.pleasureAccount.transfers:[]};
  importedMonths=payload.importedMonths&&typeof payload.importedMonths==='object'?payload.importedMonths:{};
- recurringPayments=Array.isArray(payload.recurringPayments)?payload.recurringPayments:recurringPayments;
+ if(Array.isArray(payload.recurringPayments)){
+  recurringPayments=payload.recurringPayments;
+ }else{
+  const all=[...(data.payments||[])];
+  Object.values(importedMonths||{}).forEach(m=>{if(Array.isArray(m?.payments))all.push(...m.payments)});
+  const unique=new Map();
+  all.forEach(p=>{const name=String(p.name||'').trim(),amount=num(p.amount),key=name.toLocaleLowerCase('fr-FR')+'|'+amount;if(name&&!unique.has(key))unique.set(key,{id:'rp-'+Math.random().toString(36).slice(2,10),name,amount})});
+  recurringPayments=[...unique.values()];
+ }
  addMissingRecurringPayments(data);
  persistBudgetLocally();
  render();
+ scheduleSupabaseBackup();
 }
 async function uploadSupabaseBackup(){
  if(!supabaseClient||!supabaseUser||supabaseSaveBusy)return;
