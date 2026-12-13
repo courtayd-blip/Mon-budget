@@ -52,6 +52,8 @@ h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
 <button class="btn secondary full hidden" id="supabaseSignOut">Se déconnecter</button>
 <p id="supabaseStatus" class="small muted" role="status">Supabase n’est pas encore connecté.</p>
 <button class="btn secondary full hidden" id="restoreCloudBtn">Restaurer la sauvegarde en ligne</button>
+<button class="btn secondary full hidden" id="checkCloudBtn">Vérifier la sauvegarde en ligne</button>
+<p id="cloudCheckResult" class="small muted" role="status"></p>
 <button class="btn secondary full hidden" id="sendLocalBtn">Envoyer les données de cet appareil vers Supabase</button>
 </div>
 <div class="panel"><h3>Protection par code PIN</h3><label class="row" style="justify-content:flex-start;gap:10px;margin:12px 0"><input type="checkbox" class="check" id="pinEnabled"><span>Demander le code PIN à l'ouverture</span></label><div id="pinSetup" class="hidden"><div class="field"><label for="newPin">Nouveau code PIN (6 chiffres)</label><input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="6 chiffres"></div><button class="btn full" id="savePin">Enregistrer le code PIN</button></div><p id="pinStatus" class="small muted">Protection désactivée.</p><p class="notice">Le code PIN est une protection locale simple sur cet appareil, pas un chiffrement des données.</p></div><div class="panel"><h3>Gestion des données</h3><button class="btn secondary full" id="resetBtn">Effacer toutes les données</button><p class="notice">Cette action est définitive. Exporte une sauvegarde avant de l'utiliser.</p></div></section>
@@ -324,6 +326,46 @@ $('supabaseSignIn').onclick=async()=>{
   await handleSupabaseUser(data.user);
  }catch(e){supabaseStatus('Connexion impossible : '+e.message)}
  finally{$('supabaseSignIn').disabled=false}
+};
+function stableJson(value){
+ if(Array.isArray(value))return '['+value.map(stableJson).join(',')+']';
+ if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableJson(value[k])).join(',')+'}';
+ return JSON.stringify(value);
+}
+function cloudSummary(payload){
+ const d=payload?.data||{},p=payload?.pleasureAccount||{};
+ return {
+  budget:String(d.budget??''),weekly:String(d.weekly??''),goal:String(d.goal??''),
+  expenses:Array.isArray(d.expenses)?d.expenses.length:0,
+  expenseTotal:(d.expenses||[]).reduce((s,x)=>s+num(x.amount),0),
+  payments:Array.isArray(d.payments)?d.payments.length:0,
+  transfers:Array.isArray(p.transfers)?p.transfers.length:0,
+  archives:Object.keys(payload?.importedMonths||{}).length
+ };
+}
+$('checkCloudBtn').onclick=async()=>{
+ if(!supabaseClient||!supabaseUser)return;
+ const b=$('checkCloudBtn'),out=$('cloudCheckResult');b.disabled=true;out.textContent='Vérification en lecture seule…';
+ try{
+  const {data:row,error}=await supabaseClient.from('budget_backups').select('backup_data,updated_at').eq('user_id',supabaseUser.id).maybeSingle();
+  if(error)throw error;
+  if(!row?.backup_data)throw new Error('Aucune sauvegarde en ligne trouvée.');
+  const local={data,pleasureAccount,importedMonths,recurringPayments};
+  const cloud=row.backup_data;
+  const checks=[
+   ['budget',stableJson(local.data)===stableJson(cloud.data)],
+   ['compte plaisirs',stableJson(local.pleasureAccount)===stableJson(cloud.pleasureAccount)],
+   ['archives',stableJson(local.importedMonths||{})===stableJson(cloud.importedMonths||{})],
+   ['prélèvements habituels',stableJson(local.recurringPayments||[])===stableJson(cloud.recurringPayments||[])]
+  ];
+  const when=new Date(row.updated_at||cloud.savedAt||Date.now()).toLocaleString('fr-FR');
+  const summary=cloudSummary(cloud);
+  const mismatch=checks.filter(x=>!x[1]).map(x=>x[0]);
+  const details='Sauvegarde en ligne du '+when+' · '+summary.expenses+' dépense(s), '+money(summary.expenseTotal)+' de dépenses · '+summary.payments+' prélèvement(s) · '+summary.transfers+' versement(s) plaisirs.';
+  out.textContent=details+(mismatch.length?' Écart détecté dans : '+mismatch.join(', ')+'.':' Les données locales et en ligne correspondent.');
+  supabaseStatus('Vérification terminée. Aucune donnée n’a été modifiée.');
+ }catch(e){out.textContent='Vérification impossible : '+e.message}
+ finally{b.disabled=false}
 };
 $('restoreCloudBtn').onclick=async()=>{
  if(!supabaseClient||!supabaseUser)return;
