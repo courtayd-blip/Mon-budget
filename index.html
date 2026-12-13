@@ -133,6 +133,7 @@ const SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
 const SUPABASE_REDIRECT_URL='https://courtayd-blip.github.io/Mon-budget/';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
 const SUPABASE_PENDING_KEY='monBudgetSupabaseBackupPending_v1';
+const SUPABASE_LAST_SYNC_KEY='monBudgetSupabaseLastSync_v1';
 let supabaseClient=null,supabaseUser=null,supabaseSaveTimer=null,supabaseSaveBusy=false,supabaseHandledUser=null;
 
 function supabaseStatus(message){$('supabaseStatus').textContent=message}
@@ -195,6 +196,7 @@ async function uploadSupabaseBackup(){
   },{onConflict:'user_id'});
   if(error)throw error;
   if(pending&&localStorage.getItem(SUPABASE_PENDING_KEY)===pending)localStorage.removeItem(SUPABASE_PENDING_KEY);
+  localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(Date.now()));
   supabaseStatus('Sauvegarde Supabase confirmée : '+new Date().toLocaleString('fr-FR'));
  }catch(e){
   console.error(e);
@@ -216,7 +218,7 @@ async function handleSupabaseUser(user){
  supabaseHandledUser=user.id;
  supabaseUser=user;
  setSupabaseUi(user);
- supabaseStatus('Compte connecté. Recherche de ta sauvegarde…');
+ supabaseStatus('Compte connecté. Vérification de la synchronisation…');
  try{
   const {data:row,error}=await supabaseClient.from('budget_backups')
    .select('backup_data,updated_at').eq('user_id',user.id).maybeSingle();
@@ -224,24 +226,39 @@ async function handleSupabaseUser(user){
   if(row&&row.backup_data){
    if(!hasLocalBudgetData()){
     restoreSupabaseBackup(row.backup_data);
+    localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(Date.parse(row.updated_at)||Date.now()));
     localStorage.removeItem(SUPABASE_PENDING_KEY);
     supabaseStatus('Sauvegarde en ligne restaurée sur cet appareil.');
     return;
    }
    const pendingAt=Number(localStorage.getItem(SUPABASE_PENDING_KEY)||0);
    const cloudAt=Date.parse(row.updated_at||row.backup_data.savedAt||'')||0;
+   const lastSyncAt=Number(localStorage.getItem(SUPABASE_LAST_SYNC_KEY)||0);
+   if(!lastSyncAt){
+    const restore=confirm('Une sauvegarde existe déjà dans Supabase.\n\nOK : restaurer la sauvegarde en ligne sur cet appareil.\nAnnuler : conserver les données présentes sur cet appareil et les envoyer vers Supabase.\n\nCe choix ne sera demandé qu’une seule fois sur cet appareil.');
+    if(restore){
+     restoreSupabaseBackup(row.backup_data);
+     localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(cloudAt||Date.now()));
+     localStorage.removeItem(SUPABASE_PENDING_KEY);
+     supabaseStatus('Sauvegarde en ligne restaurée. La synchronisation automatique est activée.');
+    }else{
+     await uploadSupabaseBackup();
+    }
+    return;
+   }
+   const localAt=pendingAt||lastSyncAt;
    if(pendingAt&&pendingAt>cloudAt){
     await uploadSupabaseBackup();
     return;
    }
-   const restore=confirm('Une sauvegarde existe déjà dans Supabase.\n\nOK : restaurer la sauvegarde en ligne sur cet appareil.\nAnnuler : conserver les données présentes sur cet appareil et les envoyer vers Supabase.');
-   if(restore){
+   if(cloudAt>localAt){
     restoreSupabaseBackup(row.backup_data);
+    localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(cloudAt));
     localStorage.removeItem(SUPABASE_PENDING_KEY);
-    supabaseStatus('Sauvegarde en ligne restaurée sur cet appareil.');
-   }else{
-    await uploadSupabaseBackup();
+    supabaseStatus('Données récentes récupérées depuis Supabase.');
+    return;
    }
+   supabaseStatus('Données synchronisées. Aucune modification à transférer.');
    return;
   }
   if(hasLocalBudgetData()){
