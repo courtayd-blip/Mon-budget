@@ -32,6 +32,59 @@ h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
 .connection-caption{font-size:11px;font-weight:650;white-space:nowrap;opacity:.82;margin-right:8px}@media(max-width:430px){.connection-caption{font-size:10px;margin-right:3px}}
 
 .app-header{display:block;margin:5px 0 22px}.header-top{display:flex;align-items:center;justify-content:center;gap:12px;position:relative}.header-top .brand{justify-content:center;text-align:left}.header-top .iconbtn{position:absolute;right:0;top:50%;transform:translateY(-50%)}.connection-status{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px auto 0;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:#0b2232aa;width:max-content;max-width:100%}.connection-item{display:flex;align-items:center;gap:5px;min-width:0}.connection-caption{font-size:12px;font-weight:650;white-space:nowrap;opacity:.9;margin:0}.connection-status .home-supabase-status,.connection-status .nas-status-indicator{width:24px;height:24px;flex:0 0 24px;margin:0}.connection-status .home-supabase-dot,.connection-status .nas-status-dot{width:11px;height:11px}@media(max-width:430px){.connection-status{margin:12px auto 0;gap:12px}.connection-caption{font-size:11px}}
+
+/* En-tête mobile : titre sur sa propre ligne, connexions dessous */
+header.app-header{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ justify-content:flex-start!important;
+ gap:0!important;
+ width:100%!important;
+ margin:5px 0 22px!important;
+}
+.app-header .header-top{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ position:relative!important;
+ width:100%!important;
+ min-height:58px!important;
+}
+.app-header .header-top .brand{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ text-align:left!important;
+ max-width:calc(100% - 58px)!important;
+}
+.app-header .header-top .brand h1{white-space:nowrap!important;font-size:23px!important}
+.app-header .header-top .iconbtn{
+ position:absolute!important;
+ right:0!important;
+ top:50%!important;
+ transform:translateY(-50%)!important;
+}
+.app-header .connection-status{
+ display:flex!important;
+ position:relative!important;
+ inset:auto!important;
+ width:100%!important;
+ max-width:420px!important;
+ min-height:54px!important;
+ margin:12px auto 0!important;
+ padding:10px 12px!important;
+ align-items:center!important;
+ justify-content:center!important;
+ flex-wrap:wrap!important;
+ gap:18px!important;
+}
+.app-header .connection-item{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+@media(max-width:430px){
+ .app-header .header-top .brand h1{font-size:21px!important}
+ .app-header .connection-status{gap:10px!important}
+ .app-header .connection-caption{font-size:11px!important}
+}
 </style></head>
 <body>
 <div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
