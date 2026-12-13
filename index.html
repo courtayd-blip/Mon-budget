@@ -289,16 +289,22 @@ async function initSupabaseBackup(){
   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
  });
  supabaseClient.auth.onAuthStateChange((event,session)=>{
-  if(session?.user){
-   setTimeout(()=>handleSupabaseUser(session.user),0);
+  // Le voyant de l'en-tête suit toujours la session réelle Supabase.
+  const activeUser=session?.user||null;
+  supabaseUser=activeUser;
+  if(!activeUser)supabaseHandledUser=null;
+  setSupabaseUi(activeUser);
+  if(activeUser){
+   setTimeout(()=>handleSupabaseUser(activeUser),0);
   }else if(event==='SIGNED_OUT'){
-   supabaseUser=null;supabaseHandledUser=null;setSupabaseUi(null);
    supabaseStatus('Déconnecté de Supabase. Les données restent sur cet appareil.');
   }
  });
  const {data:{session},error}=await supabaseClient.auth.getSession();
- if(error){supabaseStatus('Lecture de la connexion impossible : '+error.message);return}
- if(session?.user)await handleSupabaseUser(session.user);else setSupabaseUi(null);
+ if(error){setSupabaseUi(null);supabaseStatus('Lecture de la connexion impossible : '+error.message);return}
+ supabaseUser=session?.user||null;
+ setSupabaseUi(supabaseUser);
+ if(session?.user)await handleSupabaseUser(session.user);
 }
 $('supabaseSignUp').onclick=async()=>{
  const email=$('supabaseEmail').value.trim(),password=$('supabasePassword').value;
