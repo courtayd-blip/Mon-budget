@@ -29,11 +29,12 @@ h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
 .nas-status-indicator{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;margin:0 4px}
 .nas-status-dot{width:13px;height:13px;border-radius:50%;display:block;background:#ef4444;box-shadow:0 0 0 4px #ef444422}
 .nas-status-indicator.online .nas-status-dot{background:#22c55e;box-shadow:0 0 0 4px #22c55e25}
+.connection-caption{font-size:11px;font-weight:650;white-space:nowrap;opacity:.82;margin-right:8px}@media(max-width:430px){.connection-caption{font-size:10px;margin-right:3px}}
 </style></head>
 <body>
 <div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
 <div class="app">
-<header><div class="brand"><div class="logo">€</div><div><h1>Mon Budget</h1><small>Simplement. Chaque mois.</small></div></div><button class="iconbtn" id="settingsShortcut" aria-label="Paramètres">⚙</button><button type="button" id="home-supabase-status" class="home-supabase-status offline" onclick="show('backup')" aria-label="État de la connexion Supabase" title="Déconnecté"><span class="home-supabase-dot"></span></button><span id="nas-status-indicator" class="nas-status-indicator offline" role="status" aria-label="NAS éteint" title="NAS éteint"><span class="nas-status-dot"></span></span></header>
+<header><div class="brand"><div class="logo">€</div><div><h1>Mon Budget</h1><small>Simplement. Chaque mois.</small></div></div><button class="iconbtn" id="settingsShortcut" aria-label="Paramètres">⚙</button><button type="button" id="home-supabase-status" class="home-supabase-status offline" onclick="show('backup')" aria-label="État de la connexion Supabase" title="Déconnecté"><span class="home-supabase-dot"></span></button><span id="supabase-status-label" class="connection-caption">Supabase déconnecté</span><span id="nas-status-indicator" class="nas-status-indicator offline" role="status" aria-label="NAS éteint" title="NAS éteint"><span class="nas-status-dot"></span></span><span id="nas-status-label" class="connection-caption">NAS déconnecté</span></header>
 <section id="dashboard" class="view active">
 <div class="row" style="margin:0 0 12px"><h2 style="margin:0">Mon mois</h2><div class="field" style="max-width:175px"><input id="dashboardMonth" type="month" aria-label="Choisir le mois"></div></div>
 <div class="hero"><div class="eyebrow">Disponible ce mois-ci</div><div class="amount" id="remaining">0,00 €</div><p>Après dépenses et virements vers ton compte plaisirs.</p><div class="progress"><i id="progressBar"></i></div><span id="spent" class="hidden"></span><div class="row small" style="margin-top:9px;color:#c0dce2"><span id="spentCaption">0 € dépensé</span><span id="availableCaption">0 € disponible</span></div></div>
@@ -163,7 +164,7 @@ function setSupabaseUi(user){
  $('supabaseConnectionDot').style.background= user?'#22c55e':'#ef4444';
  $('supabaseConnectionLabel').textContent=user?'Connecté':'Déconnecté';
  const home=$('home-supabase-status');
- if(home){home.classList.toggle('online',!!user);home.classList.toggle('offline',!user);home.title=user?'Connecté à Supabase':'Déconnecté de Supabase';home.setAttribute('aria-label',home.title)}
+ if(home){home.classList.toggle('online',!!user);home.classList.toggle('offline',!user);home.title=user?'Connecté à Supabase':'Déconnecté de Supabase';home.setAttribute('aria-label',home.title)}const homeLabel=$('supabase-status-label');if(homeLabel)homeLabel.textContent=user?'Supabase connecté':'Supabase déconnecté';
 }
 function persistBudgetLocally(){
  localStorage.setItem(KEY,JSON.stringify(data));
@@ -444,7 +445,7 @@ window.addEventListener('online',()=>{if(supabaseUser&&localStorage.getItem(SUPA
 <script>
 (()=>{const el=document.getElementById('nas-status-indicator');if(!el)return;
 const url='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';
-async function refreshNasStatus(){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('status');const s=await r.json();const online=s.online===true;el.classList.toggle('online',online);el.classList.toggle('offline',!online);const label=online?'NAS allumé':'NAS éteint';el.title=label;el.setAttribute('aria-label',label)}catch(e){el.classList.remove('online');el.classList.add('offline');el.title='État du NAS indisponible';el.setAttribute('aria-label','État du NAS indisponible')}}
+async function refreshNasStatus(){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('status');const s=await r.json();const online=s.online===true;el.classList.toggle('online',online);el.classList.toggle('offline',!online);const label=online?'NAS connecté':'NAS déconnecté';el.title=label;el.setAttribute('aria-label',label);const text=document.getElementById('nas-status-label');if(text)text.textContent=label}catch(e){el.classList.remove('online');el.classList.add('offline');el.title='NAS indisponible';el.setAttribute('aria-label','NAS indisponible');const text=document.getElementById('nas-status-label');if(text)text.textContent='NAS indisponible'}}
 refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNasStatus()});
 })();
 </script></body></html>
