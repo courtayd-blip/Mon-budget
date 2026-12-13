@@ -236,8 +236,8 @@ async function handleSupabaseUser(user){
    const pendingAt=Number(localStorage.getItem(SUPABASE_PENDING_KEY)||0);
    const cloudAt=Date.parse(row.updated_at||row.backup_data.savedAt||'')||0;
    const lastSyncAt=Number(localStorage.getItem(SUPABASE_LAST_SYNC_KEY)||0);
+   $('restoreCloudBtn').classList.remove('hidden');
    if(!lastSyncAt){
-    $('restoreCloudBtn').classList.remove('hidden');
     $('sendLocalBtn').classList.remove('hidden');
     supabaseStatus('Une sauvegarde en ligne existe. Choisis si tu veux la restaurer ou envoyer les données de cet appareil. Rien ne sera remplacé sans ton accord.');
     return;
