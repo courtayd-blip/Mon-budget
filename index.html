@@ -51,6 +51,8 @@ h2{font-size:19px;margin:23px 0 12px}h3{font-size:16px;margin:0 0 10px}.muted{co
 <p id="supabaseAccount" class="small muted hidden"></p>
 <button class="btn secondary full hidden" id="supabaseSignOut">Se déconnecter</button>
 <p id="supabaseStatus" class="small muted" role="status">Supabase n’est pas encore connecté.</p>
+<button class="btn secondary full hidden" id="restoreCloudBtn">Restaurer la sauvegarde en ligne</button>
+<button class="btn secondary full hidden" id="sendLocalBtn">Envoyer les données de cet appareil vers Supabase</button>
 </div>
 <div class="panel"><h3>Protection par code PIN</h3><label class="row" style="justify-content:flex-start;gap:10px;margin:12px 0"><input type="checkbox" class="check" id="pinEnabled"><span>Demander le code PIN à l'ouverture</span></label><div id="pinSetup" class="hidden"><div class="field"><label for="newPin">Nouveau code PIN (6 chiffres)</label><input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="6 chiffres"></div><button class="btn full" id="savePin">Enregistrer le code PIN</button></div><p id="pinStatus" class="small muted">Protection désactivée.</p><p class="notice">Le code PIN est une protection locale simple sur cet appareil, pas un chiffrement des données.</p></div><div class="panel"><h3>Gestion des données</h3><button class="btn secondary full" id="resetBtn">Effacer toutes les données</button><p class="notice">Cette action est définitive. Exporte une sauvegarde avant de l'utiliser.</p></div></section>
 </div>
@@ -235,15 +237,9 @@ async function handleSupabaseUser(user){
    const cloudAt=Date.parse(row.updated_at||row.backup_data.savedAt||'')||0;
    const lastSyncAt=Number(localStorage.getItem(SUPABASE_LAST_SYNC_KEY)||0);
    if(!lastSyncAt){
-    const restore=confirm('Une sauvegarde existe déjà dans Supabase.\n\nOK : restaurer la sauvegarde en ligne sur cet appareil.\nAnnuler : conserver les données présentes sur cet appareil et les envoyer vers Supabase.\n\nCe choix ne sera demandé qu’une seule fois sur cet appareil.');
-    if(restore){
-     restoreSupabaseBackup(row.backup_data);
-     localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(cloudAt||Date.now()));
-     localStorage.removeItem(SUPABASE_PENDING_KEY);
-     supabaseStatus('Sauvegarde en ligne restaurée. La synchronisation automatique est activée.');
-    }else{
-     await uploadSupabaseBackup();
-    }
+    $('restoreCloudBtn').classList.remove('hidden');
+    $('sendLocalBtn').classList.remove('hidden');
+    supabaseStatus('Une sauvegarde en ligne existe. Choisis si tu veux la restaurer ou envoyer les données de cet appareil. Rien ne sera remplacé sans ton accord.');
     return;
    }
    const localAt=pendingAt||lastSyncAt;
@@ -328,6 +324,36 @@ $('supabaseSignIn').onclick=async()=>{
   await handleSupabaseUser(data.user);
  }catch(e){supabaseStatus('Connexion impossible : '+e.message)}
  finally{$('supabaseSignIn').disabled=false}
+};
+$('restoreCloudBtn').onclick=async()=>{
+ if(!supabaseClient||!supabaseUser)return;
+ $('restoreCloudBtn').disabled=true;
+ try{
+  const {data:row,error}=await supabaseClient.from('budget_backups').select('backup_data,updated_at').eq('user_id',supabaseUser.id).maybeSingle();
+  if(error)throw error;
+  if(!row?.backup_data)throw new Error('Aucune sauvegarde en ligne trouvée.');
+  const when=new Date(row.updated_at||row.backup_data.savedAt||Date.now()).toLocaleString('fr-FR');
+  if(!confirm('Restaurer la sauvegarde Supabase du '+when+' ?\\n\\nLes données actuellement présentes sur cet appareil seront remplacées.'))return;
+  restoreSupabaseBackup(row.backup_data);
+  localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(Date.parse(row.updated_at)||Date.now()));
+  localStorage.removeItem(SUPABASE_PENDING_KEY);
+  $('restoreCloudBtn').classList.add('hidden');$('sendLocalBtn').classList.add('hidden');
+  supabaseStatus('Sauvegarde en ligne restaurée sur cet appareil.');
+ }catch(e){supabaseStatus('Restauration impossible : '+e.message)}
+ finally{$('restoreCloudBtn').disabled=false}
+};
+$('sendLocalBtn').onclick=async()=>{
+ if(!supabaseClient||!supabaseUser)return;
+ if(!confirm('Envoyer les données présentes sur cet appareil vers Supabase ? La sauvegarde en ligne actuelle sera remplacée.'))return;
+ $('sendLocalBtn').disabled=true;
+ try{
+  localStorage.setItem(SUPABASE_PENDING_KEY,String(Date.now()));
+  await uploadSupabaseBackup();
+  if(!localStorage.getItem(SUPABASE_PENDING_KEY)){
+   localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(Date.now()));
+   $('restoreCloudBtn').classList.add('hidden');$('sendLocalBtn').classList.add('hidden');
+  }
+ }finally{$('sendLocalBtn').disabled=false}
 };
 $('supabaseSignOut').onclick=async()=>{
  if(!supabaseClient)return;
