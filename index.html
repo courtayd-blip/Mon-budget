@@ -495,7 +495,7 @@ const todayLocal=new Date(),currentMonthKey=todayLocal.getFullYear()+'-'+String(
 if(data.month!==currentMonthKey)switchMonth(currentMonthKey);
 render();checkLock();
 window.addEventListener('load',()=>{
- if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
+ if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!sessionStorage.getItem('sw-refreshed')){sessionStorage.setItem('sw-refreshed','1');location.reload()}});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{})}
  initSupabaseBackup().catch(e=>{console.error(e);supabaseStatus('Initialisation Supabase impossible : '+e.message)});
 });
 window.addEventListener('online',()=>{if(supabaseUser&&localStorage.getItem(SUPABASE_PENDING_KEY))uploadSupabaseBackup()});
