@@ -16,3 +16,5 @@ Application Android compagnon pour le Galaxy A54.
 
 ## Compilation
 Le workflow GitHub Actions compile l'APK debug et le publie comme artefact téléchargeable.
+
+Build automatique activé via le workflow GitHub Actions du dépôt.
