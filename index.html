@@ -119,8 +119,7 @@ header.app-header{
 <p id="cloudCheckResult" class="small muted" role="status"></p>
 <button class="btn secondary full hidden" id="sendLocalBtn">Envoyer les données de cet appareil vers Supabase</button>
 </div>
-<div class="panel" id="budgetDailyPushPanel">
- <div class="row"><h3 style="margin:0">Notification quotidienne</h3><span class="badge">Tous les jours · 6 h 00</span></div>
+
  <p class="small muted">Chaque matin, Mon Budget te prévient s’il y a un rendez-vous, une tâche ou un rappel à suivre dans Mon Quotidien. Sinon, tu reçois « Rien de prévu aujourd’hui ».</p>
  <button class="btn full" id="enableBudgetPushBtn">Activer la notification à 6 h 00</button>
  <button class="btn secondary full hidden" id="testBudgetPushBtn">Envoyer une notification test</button>
@@ -371,78 +370,6 @@ async function initSupabaseBackup(){
  if(session?.user)await handleSupabaseUser(session.user);
 }
 
-// Notifications Push quotidiennes de Mon Budget
-const BUDGET_PUSH_FUNCTION='mon-budget-notifications';
-function budgetPushStatus(message){const el=$('budgetPushStatus');if(el)el.textContent=message}
-function base64UrlToBytes(value){
- const padding='='.repeat((4-value.length%4)%4);
- const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
- const raw=atob(base64),bytes=new Uint8Array(raw.length);
- for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
- return bytes;
-}
-async function budgetPushRequest(action,extra={}){
- if(!supabaseClient||!supabaseUser)throw new Error('Connecte-toi d’abord à Supabase dans Mon Budget.');
- const {data,error}=await supabaseClient.functions.invoke(BUDGET_PUSH_FUNCTION,{body:{action,...extra}});
- if(error)throw new Error(data?.error||error.message||'Erreur du service de notifications.');
- if(data?.error)throw new Error(data.error);
- return data;
-}
-async function enableBudgetPush(){
- const button=$('enableBudgetPushBtn');button.disabled=true;
- try{
-  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('Les notifications Push ne sont pas prises en charge par ce navigateur.');
-  if(!supabaseUser)throw new Error('Connecte-toi d’abord à Supabase dans la rubrique Sauvegarde.');
-  budgetPushStatus('Vérification de l’autorisation…');
-  let permission=Notification.permission;
-  if(permission!=='granted'&&permission!=='denied')permission=await Notification.requestPermission();
-  if(permission!=='granted')throw new Error('Les notifications ne sont pas autorisées. Vérifie les réglages de Chrome pour ce site.');
-  budgetPushStatus('Connexion au service de notifications…');
-  const config=await budgetPushRequest('config');
-  if(!config.publicKey)throw new Error('La clé publique des notifications est indisponible.');
-  budgetPushStatus('Préparation du navigateur…');
-  let registration=await navigator.serviceWorker.getRegistration('./');
-  if(!registration)registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-  await registration.update().catch(()=>{});
-  if(!registration.active){
-   budgetPushStatus('Démarrage du service de notifications…');
-   registration=await Promise.race([
-    navigator.serviceWorker.ready,
-    new Promise((_,reject)=>setTimeout(()=>reject(new Error('Le service du navigateur met trop de temps à démarrer. Ferme puis rouvre Mon Budget et réessaie.')),15000))
-   ]);
-  }
-  budgetPushStatus('Enregistrement de cet appareil…');
-  let subscription=await registration.pushManager.getSubscription();
-  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToBytes(config.publicKey)});
-  await budgetPushRequest('subscribe',{subscription:subscription.toJSON()});
-  $('testBudgetPushBtn').classList.remove('hidden');
-  $('disableBudgetPushBtn').classList.remove('hidden');
-  budgetPushStatus('Notifications activées. Tu recevras ton résumé chaque matin à 6 h 00.');
- }catch(error){budgetPushStatus(error.message||'Activation impossible.');}
- finally{button.disabled=false;}
-}
-async function testBudgetPush(){
- const button=$('testBudgetPushBtn');button.disabled=true;
- try{const result=await budgetPushRequest('test');budgetPushStatus(result.success?'Notification test envoyée. Vérifie ton téléphone.':'Test non envoyé : aucun appareil enregistré.');}
- catch(error){budgetPushStatus(error.message||'Test impossible.');}
- finally{button.disabled=false;}
-}
-async function disableBudgetPush(){
- const button=$('disableBudgetPushBtn');button.disabled=true;
- try{
-  const registration=await navigator.serviceWorker.ready;
-  const subscription=await registration.pushManager.getSubscription();
-  await budgetPushRequest('unsubscribe');
-  if(subscription)await subscription.unsubscribe();
-  $('testBudgetPushBtn').classList.add('hidden');
-  $('disableBudgetPushBtn').classList.add('hidden');
-  budgetPushStatus('Notifications désactivées.');
- }catch(error){budgetPushStatus(error.message||'Désactivation impossible.');}
- finally{button.disabled=false;}
-}
-$('enableBudgetPushBtn').addEventListener('click',enableBudgetPush);
-$('testBudgetPushBtn').addEventListener('click',testBudgetPush);
-$('disableBudgetPushBtn').addEventListener('click',disableBudgetPush);
 
 $('supabaseSignUp').onclick=async()=>{
  const email=$('supabaseEmail').value.trim(),password=$('supabasePassword').value;
