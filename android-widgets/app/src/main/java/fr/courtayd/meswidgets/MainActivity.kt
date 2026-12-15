@@ -36,6 +36,7 @@ class MainActivity : Activity() {
         if (!SupabaseApi.isSignedIn(this)) showLogin()
         else when (intent.getStringExtra("mode")) {
             "expense" -> showExpenseScreen()
+            "agenda" -> showAgendaScreen()
             else -> showHome()
         }
     }
@@ -79,6 +80,38 @@ class MainActivity : Activity() {
             showLogin("Tu es déconnecté.")
         })
         setContentView(root)
+    }
+
+    private fun showAgendaScreen() {
+        val root = base()
+        root.addView(text("Mon agenda", 23f))
+        root.addView(text("Prochains rendez-vous, tâches et rappels.", 14f))
+        val summary = text("Chargement de l’agenda…", 15f)
+        root.addView(summary)
+        root.addView(button("Actualiser") {
+            Thread {
+                try {
+                    val result = SupabaseApi.upcomingAgenda(this)
+                    runOnUiThread { summary.text = result }
+                } catch (e: Exception) {
+                    runOnUiThread { summary.text = e.message ?: "Lecture impossible." }
+                }
+            }.start()
+        })
+        root.addView(button("Ouvrir Mon Quotidien") {
+            startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse("https://courtayd-blip.github.io/mon-quotidien/?detail=1")))
+        })
+        root.addView(button("Retour") { showHome() })
+        setContentView(root)
+        Thread {
+            try {
+                val result = SupabaseApi.upcomingAgenda(this)
+                runOnUiThread { summary.text = result }
+            } catch (e: Exception) {
+                runOnUiThread { summary.text = e.message ?: "Lecture impossible." }
+            }
+        }.start()
     }
 
     private fun showExpenseScreen() {
