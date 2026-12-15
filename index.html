@@ -120,11 +120,9 @@ header.app-header{
 <button class="btn secondary full hidden" id="sendLocalBtn">Envoyer les données de cet appareil vers Supabase</button>
 </div>
 
- <p class="small muted">Chaque matin, Mon Budget te prévient s’il y a un rendez-vous, une tâche ou un rappel à suivre dans Mon Quotidien. Sinon, tu reçois « Rien de prévu aujourd’hui ».</p>
- <button class="btn full" id="enableBudgetPushBtn">Activer la notification à 6 h 00</button>
- <button class="btn secondary full hidden" id="testBudgetPushBtn">Envoyer une notification test</button>
- <button class="btn secondary full hidden" id="disableBudgetPushBtn">Désactiver les notifications</button>
- <p id="budgetPushStatus" class="small muted" role="status">Connecte-toi à Supabase pour activer cette fonction.</p>
+ <p class="small muted">Le résumé quotidien à 6 h 00 est géré depuis Mon Quotidien afin d’éviter de remplacer son abonnement Push.</p>
+ <button class="btn full" id="enableBudgetPushBtn" type="button" onclick="window.location.href='https://courtayd-blip.github.io/mon-quotidien/'">Gérer le résumé de 6 h dans Mon Quotidien</button>
+ <p id="budgetPushStatus" class="small muted" role="status">Le réglage et le test se trouvent dans Mon Quotidien · Réglages.</p>
 </div><div class="panel"><h3>Protection par code PIN</h3><label class="row" style="justify-content:flex-start;gap:10px;margin:12px 0"><input type="checkbox" class="check" id="pinEnabled"><span>Demander le code PIN à l'ouverture</span></label><div id="pinSetup" class="hidden"><div class="field"><label for="newPin">Nouveau code PIN (6 chiffres)</label><input id="newPin" type="password" autocomplete="off" inputmode="numeric" maxlength="6" placeholder="6 chiffres"></div><button class="btn full" id="savePin">Enregistrer le code PIN</button></div><p id="pinStatus" class="small muted">Protection désactivée.</p><p class="notice">Le code PIN est une protection locale simple sur cet appareil, pas un chiffrement des données.</p></div><div class="panel"><h3>Gestion des données</h3><button class="btn secondary full" id="resetBtn">Effacer toutes les données</button><p class="notice">Cette action est définitive. Exporte une sauvegarde avant de l'utiliser.</p></div></section>
 </div>
 <nav class="tabs"><button class="active" data-view="dashboard"><span>⌂</span>Accueil</button><button data-view="expenses"><span>↘</span>Dépenses</button><button data-view="month"><span>▤</span>Prélèvements</button><button data-view="backup"><span>▣</span>Sauvegarde</button></nav><div class="toast" id="toast"></div>
