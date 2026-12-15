@@ -87,32 +87,40 @@ object SupabaseApi {
     }
 
     fun upcomingAgenda(context: Context): String {
-        val user = prefs(context).getString("user_id", null) ?: return "Connecte-toi pour afficher tes rendez-vous."
+        val user = prefs(context).getString("user_id", null) ?: return "Connecte-toi pour afficher ton agenda."
         val path = "/rest/v1/quotidien_backups?select=backup_data&user_id=eq." +
             URLEncoder.encode(user, "UTF-8") + "&limit=1"
         val rows = JSONArray(request("GET", path, token = accessToken(context)))
         if (rows.length() == 0) return "Aucune sauvegarde Mon Quotidien trouvée."
         val data = rows.getJSONObject(0).optJSONObject("backup_data")?.optJSONObject("data")
             ?: return "Aucune donnée d'agenda."
-        val events = data.optJSONArray("events") ?: JSONArray()
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.FRANCE).format(Date())
-        val found = mutableListOf<Pair<String, String>>()
-        for (i in 0 until events.length()) {
-            val item = events.optJSONObject(i) ?: continue
-            val date = item.optString("date")
-            if (date >= today && !item.optBoolean("done", false)) {
-                val time = item.optString("time").takeIf { it.isNotBlank() }?.let { " · " + it } ?: ""
-                found.add(date to (item.optString("title", "Rendez-vous") + time))
+        val entries = mutableListOf<Triple<String, String, String>>()
+
+        fun collect(key: String, kind: String) {
+            val list = data.optJSONArray(key) ?: JSONArray()
+            for (i in 0 until list.length()) {
+                val item = list.optJSONObject(i) ?: continue
+                val date = if (kind == "leave") item.optString("start") else item.optString("date")
+                if (date.isBlank() || date < today || item.optBoolean("done", false)) continue
+                val time = item.optString("time").takeIf { it.isNotBlank() } ?: "99:99"
+                val title = item.optString("title").ifBlank { item.optString("name").ifBlank { kind } }
+                entries.add(Triple(date, time, title))
             }
         }
-        if (found.isEmpty()) return "Aucun rendez-vous à venir."
-        return found.sortedBy { it.first }.take(3).joinToString("\n") { pair ->
-            val display = try {
-                SimpleDateFormat("EEE d MMM", Locale.FRANCE).format(
-                    SimpleDateFormat("yyyy-MM-dd", Locale.FRANCE).parse(pair.first)!!
-                )
-            } catch (_: Exception) { pair.first }
-            "• " + display + " — " + pair.second
-        }
+        collect("events", "Rendez-vous")
+        collect("tasks", "Tâche")
+        collect("reminders", "Rappel")
+        if (entries.isEmpty()) return "Rien de prévu pour le moment."
+        return entries.sortedWith(compareBy<Triple<String, String, String>> { it.first }.thenBy { it.second })
+            .take(3).joinToString("\n") { entry ->
+                val display = try {
+                    SimpleDateFormat("EEE d MMM", Locale.FRANCE).format(
+                        SimpleDateFormat("yyyy-MM-dd", Locale.FRANCE).parse(entry.first)!!
+                    )
+                } catch (_: Exception) { entry.first }
+                val time = if (entry.second == "99:99") "" else " · " + entry.second
+                "• " + display + time + " — " + entry.third
+            }
     }
 }
