@@ -1,14 +1,49 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
-    android:padding="15dp" android:background="@drawable/widget_bg">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MON AGENDA"
-        android:textColor="#A5F2CE" android:textStyle="bold" android:textSize="12sp" />
-    <TextView android:id="@+id/agenda_widget_date" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="Prochains rendez-vous" android:textColor="#A9C5CF" android:textSize="12sp" android:layout_marginTop="5dp" />
-    <TextView android:id="@+id/agenda_widget_events" android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:text="Connecte-toi pour afficher ton agenda." android:textColor="#F2FBFC"
-        android:textSize="14sp" android:layout_marginTop="8dp" />
-    <TextView android:id="@+id/agenda_widget_button" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="Ouvrir Mon Quotidien" android:textColor="#06232B" android:textStyle="bold" android:gravity="center"
-        android:padding="9dp" android:background="#69DCAE" android:layout_marginTop="8dp" />
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/widget_bg">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="MON AGENDA"
+        android:textColor="#A5F2CE"
+        android:textStyle="bold"
+        android:textSize="12sp"
+        android:letterSpacing="0.08" />
+
+    <TextView
+        android:id="@+id/agenda_widget_date"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Tes prochains rendez-vous"
+        android:textColor="#A9C5CF"
+        android:textSize="11sp"
+        android:layout_marginTop="5dp" />
+
+    <TextView
+        android:id="@+id/agenda_widget_events"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:text="Connecte-toi pour afficher ton agenda."
+        android:textColor="#F2FBFC"
+        android:textSize="14sp"
+        android:lineSpacingExtra="4dp"
+        android:maxLines="5"
+        android:layout_marginTop="10dp" />
+
+    <TextView
+        android:id="@+id/agenda_widget_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ouvrir Mon Quotidien  ›"
+        android:textColor="#06232B"
+        android:textStyle="bold"
+        android:textSize="13sp"
+        android:gravity="center"
+        android:background="@drawable/widget_button_bg"
+        android:layout_marginTop="8dp" />
 </LinearLayout>
