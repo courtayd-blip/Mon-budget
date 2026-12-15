@@ -11,9 +11,11 @@
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <View
+        <TextView
             android:layout_width="4dp"
             android:layout_height="18dp"
+            android:text=" "
+            android:textSize="1sp"
             android:background="@drawable/widget_button_bg" />
 
         <TextView
