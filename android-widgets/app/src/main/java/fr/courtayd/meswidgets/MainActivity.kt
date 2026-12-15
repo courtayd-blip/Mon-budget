@@ -55,7 +55,10 @@ class MainActivity : Activity() {
             Thread {
                 try {
                     SupabaseApi.signIn(this, email.text.toString().trim(), password.text.toString())
-                    runOnUiThread { WidgetRefresh.schedule(this); showHome() }
+                    runOnUiThread {
+                        WidgetRefresh.schedule(this)
+                        if (intent.getStringExtra("mode") == "expense") showExpenseScreen() else showHome()
+                    }
                 } catch (e: Exception) {
                     runOnUiThread { showLogin(e.message ?: "Connexion impossible.") }
                 }
