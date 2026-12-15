@@ -6,7 +6,7 @@
     <TextView android:id="@+id/agenda_widget_date" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="Prochains rendez-vous" android:textColor="#A9C5CF" android:textSize="12sp" android:layout_marginTop="5dp" />
     <TextView android:id="@+id/agenda_widget_events" android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:text="Connecte-toi per afficher ton agenda." android:textColor="#F2FBFC"
+        android:layout_weight="1" android:text="Connecte-toi pour afficher ton agenda." android:textColor="#F2FBFC"
         android:textSize="14sp" android:layout_marginTop="8dp" />
     <TextView android:id="@+id/agenda_widget_button" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="Ouvrir Mon Quotidien" android:textColor="#06232B" android:textStyle="bold" android:gravity="center"
