@@ -3,7 +3,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center_vertical"
-    android:padding="16dp"
+    android:padding="14dp"
     android:background="@drawable/widget_bg">
 
     <LinearLayout
@@ -12,10 +12,16 @@
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
+        <View
+            android:layout_width="4dp"
+            android:layout_height="18dp"
+            android:background="@drawable/widget_button_bg" />
+
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginStart="9dp"
             android:text="MON BUDGET"
             android:textColor="#A5F2CE"
             android:textStyle="bold"
@@ -25,7 +31,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="SAISIE RAPIDE"
+            android:text="RAPIDE"
             android:textColor="#A9C5CF"
             android:textSize="9sp"
             android:textStyle="bold"
@@ -43,17 +49,20 @@
         android:text="Prêt à enregistrer une dépense"
         android:textColor="#F2FBFC"
         android:textSize="14sp"
+        android:maxLines="2"
+        android:ellipsize="end"
         android:layout_marginTop="10dp" />
 
     <TextView
         android:id="@+id/budget_widget_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="40dp"
         android:text="＋  Ajouter une dépense"
         android:textColor="#06232B"
         android:textStyle="bold"
         android:textSize="14sp"
         android:gravity="center"
         android:background="@drawable/widget_button_bg"
-        android:layout_marginTop="12dp" />
+        android:layout_marginTop="10dp" />
 </LinearLayout>
