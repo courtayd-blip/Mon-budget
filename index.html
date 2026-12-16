@@ -85,7 +85,7 @@ header.app-header{
  .app-header .connection-status{gap:10px!important}
  .app-header .connection-caption{font-size:11px!important}
 }
-</style></head>
+.chart-bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:9px;min-height:150px;padding:14px 2px 2px}.chart-column{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;min-width:0;height:145px}.chart-column .bar-value{font-size:10px;color:var(--muted);white-space:nowrap}.chart-column .bar-track{height:105px;width:min(100%,34px);display:flex;align-items:end;background:#071b29;border-radius:10px;overflow:hidden}.chart-column .bar-fill{width:100%;min-height:3px;background:linear-gradient(180deg,#a5f2ce,#35bd91);border-radius:10px 10px 3px 3px}.chart-column .bar-label{font-size:10px;color:var(--muted);text-align:center;white-space:nowrap}.category-layout{display:flex;align-items:center;gap:18px;padding:12px 0}.category-donut{width:132px;height:132px;flex:0 0 132px;border-radius:50%;position:relative;display:grid;place-items:center}.category-donut:after{content:"";position:absolute;inset:23px;background:#102b3e;border:1px solid #28566a;border-radius:50%}.category-donut strong{position:relative;z-index:1;font-size:15px;text-align:center;max-width:90px}.category-legend{flex:1;min-width:0;display:grid;gap:10px}.category-line{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:12px}.category-dot{width:9px;height:9px;border-radius:50%}.category-line span:nth-child(2){color:var(--muted)}@media(max-width:390px){.category-layout{gap:10px}.category-donut{width:112px;height:112px;flex-basis:112px}.category-donut:after{inset:20px}.category-line{font-size:11px}}</style></head>
 <body>
 <div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" autocomplete="off" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
 <div class="app">
@@ -97,11 +97,11 @@ header.app-header{
 <div class="stats"><div class="stat"><div class="label">Reste semaine</div><div class="value teal" id="weekRemaining">—</div></div><div class="stat"><div class="label">Compte plaisirs / semaine</div><div class="value" id="pleasureDisplay">—</div></div></div>
 <div class="panel" id="quickExpensePanel" style="border-color:#3a8b83;background:linear-gradient(145deg,#123b4c,#102d40)"><div class="row"><h3 style="margin:0">＋ Ajouter une dépense</h3><span class="badge">Saisie rapide</span></div><div class="field" style="margin-top:13px"><label for="expenseName">Détail de la dépense</label><input id="expenseName" autocomplete="off" placeholder="Ex. Courses, essence…"></div><div class="field" style="margin-top:11px"><label for="expenseAmount">Montant (€)</label><input id="expenseAmount" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off" placeholder="Ex. 32,50"></div><button class="btn full" id="addExpense" style="min-height:48px">＋ Enregistrer la dépense</button></div><div class="panel" id="savingsPanel"><div class="row"><h3>Épargne possible sur mon Livret</h3><span class="badge">Calcul automatique</span></div><div id="savingsPossible" style="font-size:clamp(28px,6vw,38px);font-weight:850;margin:5px 0;color:var(--teal2)">0,00 €</div><p class="small muted">Estimation de ce que tu peux mettre de côté avec les dépenses et les virements enregistrés.</p><div class="row small" style="margin-top:10px"><span>Disponible après dépenses et virements plaisirs</span><strong id="savingsBeforeReserve">0,00 €</strong></div><div class="row small" style="margin-top:7px"><span>Réserve à conserver sur ton compte</span><strong id="savingsReserve">0,00 €</strong></div><p class="notice">Le montant se met à jour automatiquement. En fin de mois, il indiquera ce que tu peux transférer sans toucher à ta réserve.</p></div>
 <div class="panel" id="pleasureAccountPanel"><div class="row"><h3>Mon compte plaisirs</h3><strong class="itemamount" id="pleasureBalance">0,00 €</strong></div><p class="small muted">Ajoute chaque semaine le versement réellement effectué. Il est déduit du budget mensuel et du solde du compte principal, sans modifier le suivi des dépenses de 174 € par semaine.</p><div class="fieldgrid"><div class="field"><label for="pleasureTransferAmount">Versement (€)</label><input id="pleasureTransferAmount" type="number" min="0" step="0.01" value="50"></div><div class="field"><label for="pleasureTransferDate">Date du versement</label><input id="pleasureTransferDate" type="date"></div></div><button class="btn full" id="addPleasureTransfer">＋ Ajouter le versement</button><div id="pleasureTransfersList" style="margin-top:12px"></div></div>
-<div class="panel"><div class="row"><h3>Dépenses semaine par semaine</h3><span class="badge">Suivi hebdomadaire</span></div><div id="weeklyHome"><div class="empty">Aucune dépense enregistrée.</div></div></div>
+<div class="panel"><div class="row"><h3>Dépenses semaine par semaine</h3><span class="badge">Suivi hebdomadaire</span></div><div id="weeklyHome"><div class="empty">Aucune dépense enregistrée.</div></div></div><div class="panel"><div class="row"><h3>Évolution de mes dépenses</h3><span class="badge">5 dernières semaines</span></div><div id="weeklyChart" class="chart-bars"><div class="empty">Ajoute des dépenses pour afficher le graphique.</div></div></div>
 
 </section>
 <section id="month" class="view"><h2>Mon budget et mes prélèvements</h2><div class="panel"><div class="fieldgrid"><div class="field"><label for="monthName">Mois</label><input id="monthName" type="month"></div><div class="field"><label for="startBudget">Budget disponible (€)</label><input id="startBudget" type="number" min="0" step="0.01" placeholder="Ex. 1197"></div><div class="field"><label for="weekly">Enveloppe par semaine (€)</label><input id="weekly" type="number" min="0" step="0.01" placeholder="Ex. 174"></div><div class="field"><label for="pleasure">Compte plaisirs / semaine (€)</label><input id="pleasure" type="number" min="0" step="0.01" placeholder="Ex. 50"></div><div class="field"><label for="goal">Objectif restant fin de mois (€)</label><input id="goal" type="number" min="0" step="0.01" placeholder="Ex. 300"></div></div><button class="btn full" id="saveMonth">Enregistrer le mois</button></div><h2>Prélèvements à suivre</h2><div class="panel"><div class="fieldgrid"><div class="field"><label for="payName">Nom du prélèvement</label><input id="payName" placeholder="Ex. Assurance"></div><div class="field"><label for="payAmount">Montant (€)</label><input id="payAmount" type="number" min="0" step="0.01" placeholder="Ex. 45"></div></div><button class="btn full" id="addPay">+ Ajouter un prélèvement</button><div id="paymentsList"></div><p class="notice">Les prélèvements habituels reviennent automatiquement chaque mois. Coche-les au fur et à mesure. Ajouter un prélèvement l'enregistrera aussi pour les prochains mois. Le bouton × le supprimera du mois actuel et des prochains mois. Cette liste est un suivi uniquement : les montants ne sont pas retirés une deuxième fois du budget disponible.</p></div></section>
-<section id="expenses" class="view"><h2>Mes dépenses</h2><div class="panel"><div class="row"><h3>Historique de mes dépenses</h3><span class="badge">Ce mois-ci</span></div><div id="expensesList"></div></div><h2>Dépenses semaine par semaine</h2><div class="panel"><div class="row"><h3>Suivi hebdomadaire</h3><span class="badge">Par semaine</span></div><div id="weeklyExpenses"><div class="empty">Aucune dépense enregistrée.</div></div><p class="notice">Chaque dépense est classée dans sa semaine, du lundi au dimanche. Ce récapitulatif ne déduit rien une deuxième fois.</p></div><div class="panel"><div class="row"><span class="muted">Total des dépenses</span><strong id="expenseTotal">0,00 €</strong></div><div class="row" style="margin-top:8px"><span class="muted">Budget restant</span><strong class="teal" id="expenseRemaining">0,00 €</strong></div></div></section>
+<section id="expenses" class="view"><h2>Mes dépenses</h2><div class="panel"><div class="row"><h3>Historique de mes dépenses</h3><span class="badge">Ce mois-ci</span></div><div id="expensesList"></div></div><h2>Dépenses semaine par semaine</h2><div class="panel"><div class="row"><h3>Suivi hebdomadaire</h3><span class="badge">Par semaine</span></div><div id="weeklyExpenses"><div class="empty">Aucune dépense enregistrée.</div></div><p class="notice">Chaque dépense est classée dans sa semaine, du lundi au dimanche. Ce récapitulatif ne déduit rien une deuxième fois.</p></div><div class="panel"><div class="row"><h3>Où part mon argent ?</h3><span class="badge">Répartition</span></div><div id="categoryChart" class="category-chart"><div class="empty">Ajoute des dépenses pour voir la répartition.</div></div></div><div class="panel"><div class="row"><span class="muted">Total des dépenses</span><strong id="expenseTotal">0,00 €</strong></div><div class="row" style="margin-top:8px"><span class="muted">Budget restant</span><strong class="teal" id="expenseRemaining">0,00 €</strong></div></div></section>
 <section id="backup" class="view"><h2>Sauvegarde et protection</h2><div class="panel"><h3>Sauvegarder mes données</h3><p class="small muted">Enregistre un fichier de sauvegarde sur ton téléphone. Pense à le faire régulièrement.</p><button class="btn full" id="exportBtn">Exporter ma sauvegarde</button><div class="field" style="margin-top:12px"><label for="importFile">Restaurer une sauvegarde</label><input id="importFile" type="file" accept=".mbak,.json,application/json"></div></div>
 <div class="panel"><h3>Sauvegarde automatique Supabase</h3>
 <p class="small muted">Tes données sont sauvegardées dans ton espace privé Supabase après chaque modification. Ta connexion reste mémorisée sur cet appareil. Le code PIN n’est jamais envoyé.</p>
@@ -167,6 +167,53 @@ function switchMonth(month){if(!month)return;if(data.month){importedMonths[data.
 function parseFrenchDate(value){if(!value)return new Date();const m=String(value).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),12):new Date()}
 function isoWeekKey(date){const d=new Date(date);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const year=d.getFullYear(),first=new Date(year,0,4);first.setDate(first.getDate()+3-(first.getDay()+6)%7);return year+'-W'+String(1+Math.round((d-first)/604800000)).padStart(2,'0')}
 function weekLabel(date){const d=new Date(date),day=(d.getDay()+6)%7,monday=new Date(d);monday.setDate(d.getDate()-day);monday.setHours(12,0,0,0);const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);return 'Du '+monday.toLocaleDateString('fr-FR')+' au '+sunday.toLocaleDateString('fr-FR')}
+
+function drawBudgetCharts(groups){
+ const weekly=$('weeklyChart');weekly.innerHTML='';
+ const entries=Object.keys(groups).sort().slice(-5).map((key,i)=>({key,...groups[key],label:'S'+(i+1)}));
+ if(!entries.length)weekly.innerHTML='<div class="empty">Ajoute des dépenses pour afficher ton évolution.</div>';
+ else{
+  const max=Math.max(1,...entries.map(x=>x.total));
+  entries.forEach(g=>{
+   const col=document.createElement('div');col.className='chart-column';
+   const val=document.createElement('div');val.className='bar-value';val.textContent=money(g.total).replace(',00','');
+   const track=document.createElement('div');track.className='bar-track';
+   const fill=document.createElement('div');fill.className='bar-fill';fill.style.height=Math.max(3,g.total/max*100)+'%';track.append(fill);
+   const label=document.createElement('div');label.className='bar-label';label.textContent=g.label;
+   col.append(val,track,label);weekly.append(col);
+  });
+ }
+ const cats=[
+  {name:'Courses',color:'#69dcae',keys:['course','supermarch','aliment','leclerc','carrefour','lidl','drive']},
+  {name:'Carburant',color:'#54b8e8',keys:['essence','gazole','carburant','station','diesel','total','shell']},
+  {name:'Maison',color:'#b49af5',keys:['maison','bricol','eau','gaz','électricité','electricite','chauffage']},
+  {name:'Sorties',color:'#f5bd68',keys:['restaurant','resto','cinéma','cinema','sortie','bar','loisir']},
+  {name:'Santé',color:'#f28d9b',keys:['santé','sante','pharmacie','médecin','medecin']},
+  {name:'Autres',color:'#8fa8b8',keys:[]}
+ ];
+ const totals=Object.fromEntries(cats.map(c=>[c.name,0]));
+ data.expenses.forEach(e=>{
+  const name=String(e.name||e.detail||'').toLocaleLowerCase('fr');
+  const cat=cats.find(c=>c.keys.length&&c.keys.some(k=>name.includes(k)))||cats[cats.length-1];
+  totals[cat.name]+=num(e.amount);
+ });
+ const active=cats.filter(c=>totals[c.name]>0),total=active.reduce((a,c)=>a+totals[c.name],0),wrap=$('categoryChart');wrap.innerHTML='';
+ if(!total){wrap.innerHTML='<div class="empty">Ajoute des dépenses pour voir les catégories.</div>';return}
+ let cursor=0;const segments=active.map(c=>{const start=cursor;cursor+=totals[c.name]/total*100;return c.color+' '+start+'% '+cursor+'%'}).join(',');
+ const layout=document.createElement('div');layout.className='category-layout';
+ const donut=document.createElement('div');donut.className='category-donut';donut.style.background='conic-gradient('+segments+')';
+ const center=document.createElement('strong');center.textContent=money(total);donut.append(center);
+ const legend=document.createElement('div');legend.className='category-legend';
+ active.sort((a,b)=>totals[b.name]-totals[a.name]).forEach(c=>{
+  const line=document.createElement('div');line.className='category-line';
+  const dot=document.createElement('i');dot.className='category-dot';dot.style.background=c.color;
+  const name=document.createElement('span');name.textContent=c.name+' · '+Math.round(totals[c.name]/total*100)+'%';
+  const amount=document.createElement('strong');amount.textContent=money(totals[c.name]);
+  line.append(dot,name,amount);legend.append(line);
+ });
+ layout.append(donut,legend);wrap.append(layout);
+}
+
 function refreshPin(){const on=localStorage.getItem(PIN_ON)==='1';$('pinEnabled').checked=on;$('pinSetup').classList.toggle('hidden',!on);$('pinStatus').textContent=on?'Protection activée. Le code sera demandé à la prochaine ouverture.':'Protection désactivée.'}
 function render(){
  $('monthName').value=data.month||'';$('dashboardMonth').value=data.month||'';$('startBudget').value=data.budget??'';$('weekly').value=data.weekly??'';$('pleasure').value=data.pleasure??'';$('goal').value=data.goal??'';
@@ -195,7 +242,7 @@ function render(){
  }
  $('weekRemaining').textContent=data.weekly===''?'—':money(num(data.weekly)-currentWeekTotal);
  const gainSummary=document.createElement('div');gainSummary.className='row';gainSummary.style.cssText='margin-top:12px;padding:12px;border:1px solid #347286;border-radius:14px;background:#123f52';
- gainSummary.innerHTML='<strong>Cumul des gains des semaines terminées</strong><strong class="teal">'+money(completedGains)+'</strong>';home.append(gainSummary);const we=$('weeklyExpenses');we.innerHTML=Object.keys(groups).length?'':'<div class="empty">Aucune dépense enregistrée.</div>';Object.keys(groups).sort().reverse().forEach(k=>{const g=groups[k],d=document.createElement('div');d.className='item';d.innerHTML='<div class="itemmain"><div class="itemname">'+g.label+'</div><div class="itemsub">'+g.count+' dépense(s)</div></div><div class="itemamount teal">'+money(g.total)+'</div>';we.append(d)});refreshPin()
+ gainSummary.innerHTML='<strong>Cumul des gains des semaines terminées</strong><strong class="teal">'+money(completedGains)+'</strong>';home.append(gainSummary);const we=$('weeklyExpenses');we.innerHTML=Object.keys(groups).length?'':'<div class="empty">Aucune dépense enregistrée.</div>';Object.keys(groups).sort().reverse().forEach(k=>{const g=groups[k],d=document.createElement('div');d.className='item';d.innerHTML='<div class="itemmain"><div class="itemname">'+g.label+'</div><div class="itemsub">'+g.count+' dépense(s)</div></div><div class="itemamount teal">'+money(g.total)+'</div>';we.append(d)});drawBudgetCharts(groups);refreshPin()
 }
 // Sauvegarde automatique Supabase : aucune clé secrète n'est utilisée dans le navigateur.
 const SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
