@@ -4,7 +4,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#071725",
-  "theme_color": "#081b2b",
+  "background_color": "#061326",
+  "theme_color": "#087f83",
   "description": "Suivi simple de votre budget mensuel"
 }
