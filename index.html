@@ -401,6 +401,14 @@ function scheduleSupabaseBackup(){
  }
  supabaseSaveTimer=setTimeout(()=>uploadSupabaseBackup(),900);
 }
+function flushSupabaseBackup(){
+ clearTimeout(supabaseSaveTimer);
+ if(!supabaseClient||!supabaseUser)return;
+ if(supabaseSaveBusy){setTimeout(flushSupabaseBackup,500);return;}
+ uploadSupabaseBackup();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSupabaseBackup()});
+window.addEventListener('pagehide',flushSupabaseBackup);
 async function handleSupabaseUser(user){
  if(!user||!supabaseClient)return;
  if(supabaseHandledUser===user.id)return;
