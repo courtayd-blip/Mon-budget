@@ -321,7 +321,7 @@ const SUPABASE_PENDING_KEY='monBudgetSupabaseBackupPending_v1';
 const SUPABASE_LAST_SYNC_KEY='monBudgetSupabaseLastSync_v1';
 let supabaseClient=null,supabaseUser=null,supabaseSaveTimer=null,supabaseSaveBusy=false,supabaseHandledUser=null;
 
-function supabaseStatus(message){$('supabaseStatus').textContent=message}
+function supabaseStatus(message){$('supabaseStatus').textContent=message}function backupToastNotice(message){let el=document.getElementById('backupToastNotice');if(!el){el=document.createElement('div');el.id='backupToastNotice';Object.assign(el.style,{position:'fixed',left:'50%',bottom:'92px',transform:'translateX(-50%)',zIndex:'99999',maxWidth:'calc(100% - 32px)',padding:'13px 18px',borderRadius:'16px',background:'#123c42',color:'#eaffff',boxShadow:'0 10px 32px #0006',fontSize:'14px',fontWeight:'700',textAlign:'center',border:'1px solid #35d4c2'});document.body.appendChild(el)}el.textContent='☁️ '+message;el.style.display='block';clearTimeout(window.__backupToastTimer);window.__backupToastTimer=setTimeout(()=>{el.style.display='none'},4800)}function showPendingBackupNotice(){const stamp=localStorage.getItem('monBudgetCloudCloseSuccess_v1');if(!stamp)return;localStorage.removeItem('monBudgetCloudCloseSuccess_v1');backupToastNotice('Sauvegarde effectuée · '+new Date(stamp).toLocaleString('fr-FR'))}document.addEventListener('visibilitychange',()=>{if(!document.hidden)showPendingBackupNotice()});setTimeout(showPendingBackupNotice,900);
 function hasLocalBudgetData(){
  const hasFields=['budget','weekly','pleasure','goal'].some(k=>data[k]!==''&&data[k]!==null&&data[k]!==undefined);
  return hasFields ||
@@ -385,8 +385,9 @@ async function uploadSupabaseBackup(){
   },{onConflict:'user_id'});
   if(error)throw error;
   if(pending&&localStorage.getItem(SUPABASE_PENDING_KEY)===pending)localStorage.removeItem(SUPABASE_PENDING_KEY);
-  localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(Date.now()));
-  supabaseStatus('Sauvegarde Supabase confirmée : '+new Date().toLocaleString('fr-FR'));
+  const savedAt=new Date();localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(savedAt.getTime()));
+  if(document.visibilityState==='hidden')localStorage.setItem('monBudgetCloudCloseSuccess_v1',savedAt.toISOString());
+  supabaseStatus('Sauvegarde Supabase confirmée : '+savedAt.toLocaleString('fr-FR'));
  }catch(e){
   console.error(e);
   supabaseStatus('Sauvegarde en attente : '+(e.message||'erreur de connexion'));
