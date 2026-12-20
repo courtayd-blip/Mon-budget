@@ -119,6 +119,13 @@ input:focus,select:focus,textarea:focus{border-color:#62e8df!important;box-shado
 .bottom,.bottom-nav{background:linear-gradient(180deg,#102b40f5,#061326fa)!important;border-top:1px solid #39788a!important;box-shadow:0 -10px 28px #0008,inset 0 1px 0 #ffffff15!important;backdrop-filter:blur(16px)}
 @media(prefers-reduced-motion:no-preference){.panel,.stat,.card,.meter,.chart-card,.vehicle-card,.reminder-card,.summary-card,.tile,.app-card,button,.btn,.tab,nav button,.tabs button{transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}.panel:active,.card:active,.meter:active,.tile:active{transform:translateY(1px) scale(.995)}button:active,.btn:active,.tab:active{transform:translateY(1px) scale(.98)}}
 </style>
+<style id="global-app-polish-v1">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:14px}
+body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #78eee2!important;outline-offset:3px}
+@media(max-width:560px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" autocomplete="off" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
@@ -626,7 +633,7 @@ const todayLocal=new Date(),currentMonthKey=todayLocal.getFullYear()+'-'+String(
 if(data.month!==currentMonthKey)switchMonth(currentMonthKey);
 render();checkLock();
 window.addEventListener('load',()=>{
- if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!sessionStorage.getItem('sw-refreshed')){sessionStorage.setItem('sw-refreshed','1');location.reload()}});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{})}
+ if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!sessionStorage.getItem('sw-refreshed')){sessionStorage.setItem('sw-refreshed','1');location.reload()}});navigator.serviceWorker.register('./sw.js?v=36',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{})}
  initSupabaseBackup().catch(e=>{console.error(e);supabaseStatus('Initialisation Supabase impossible : '+e.message)});
 });
 window.addEventListener('online',()=>{if(supabaseUser&&localStorage.getItem(SUPABASE_PENDING_KEY))uploadSupabaseBackup()});
