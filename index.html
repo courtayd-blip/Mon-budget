@@ -319,7 +319,7 @@ function render(){
  }
  $('weekRemaining').textContent=data.weekly===''?'—':money(num(data.weekly)-currentWeekTotal);
  const forecastMonth=data.month||new Date().toISOString().slice(0,7),monthParts=forecastMonth.split('-').map(Number),forecastNow=new Date(),daysInForecast=new Date(monthParts[0],monthParts[1],0).getDate(),isCurrentForecast=forecastMonth===forecastNow.toISOString().slice(0,7),elapsedDays=isCurrentForecast?forecastNow.getDate():daysInForecast;
- const forecastExpenses=data.expenses.reduce((sum,x)=>{const d=x.dateISO?x.dateISO.slice(0,10):(()=>{const p=parseFrenchDate(x.date);return Number.isNaN(p.getTime())?'':p.toISOString().slice(0,10)})();return d.startsWith(forecastMonth)?sum+num(x.amount):sum},0);
+ const forecastExpenses=data.expenses.reduce((sum,x)=>{const d=x.dateISO?x.dateISO.slice(0,10):(()=>{const p=parseFrenchDate(x.date);return Number.isNaN(p.getTime())?'':p.getFullYear()+'-'+String(p.getMonth()+1).padStart(2,'0')+'-'+String(p.getDate()).padStart(2,'0')})();return d.startsWith(forecastMonth)?sum+num(x.amount):sum},0);
  const dailyForecast=elapsedDays?forecastExpenses/elapsedDays:0,projectedForecast=isCurrentForecast?dailyForecast*daysInForecast:forecastExpenses,projectedLeft=num(data.budget)-projectedForecast-pleasureTransfersThisMonth();
  $('forecastDaily').textContent=money(dailyForecast);
  $('forecastTotal').textContent=money(projectedForecast);
