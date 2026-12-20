@@ -386,7 +386,7 @@ async function uploadSupabaseBackup(){
   if(error)throw error;
   if(pending&&localStorage.getItem(SUPABASE_PENDING_KEY)===pending)localStorage.removeItem(SUPABASE_PENDING_KEY);
   const savedAt=new Date();localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(savedAt.getTime()));
-  if(document.visibilityState==='hidden')localStorage.setItem('monBudgetCloudCloseSuccess_v1',savedAt.toISOString());
+  const closePending=Number(localStorage.getItem('monBudgetCloudClosePending_v1')||0);if(closePending&&savedAt.getTime()>=closePending){localStorage.removeItem('monBudgetCloudClosePending_v1');localStorage.setItem('monBudgetCloudCloseSuccess_v1',savedAt.toISOString());if(document.visibilityState!=='hidden')setTimeout(showPendingBackupNotice,350)}else if(document.visibilityState==='hidden'){localStorage.setItem('monBudgetCloudCloseSuccess_v1',savedAt.toISOString())};
   supabaseStatus('Sauvegarde Supabase confirmée : '+savedAt.toLocaleString('fr-FR'));
  }catch(e){
   console.error(e);
@@ -408,8 +408,9 @@ function flushSupabaseBackup(){
  if(supabaseSaveBusy){setTimeout(flushSupabaseBackup,500);return;}
  uploadSupabaseBackup();
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSupabaseBackup()});
-window.addEventListener('pagehide',flushSupabaseBackup);
+function markBudgetClosePending(){localStorage.setItem('monBudgetCloudClosePending_v1',String(Date.now()));flushSupabaseBackup()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')markBudgetClosePending()});
+window.addEventListener('pagehide',markBudgetClosePending);
 async function handleSupabaseUser(user){
  if(!user||!supabaseClient)return;
  if(supabaseHandledUser===user.id)return;
@@ -421,6 +422,7 @@ async function handleSupabaseUser(user){
   const {data:row,error}=await supabaseClient.from('budget_backups')
    .select('backup_data,updated_at').eq('user_id',user.id).maybeSingle();
   if(error)throw error;
+  const closePending=Number(localStorage.getItem('monBudgetCloudClosePending_v1')||0);const cloudCloseAt=Date.parse(row?.updated_at||'')||0;if(closePending&&cloudCloseAt>=closePending){localStorage.removeItem('monBudgetCloudClosePending_v1');localStorage.setItem('monBudgetCloudCloseSuccess_v1',new Date(cloudCloseAt).toISOString());setTimeout(showPendingBackupNotice,1100)}
   if(row&&row.backup_data){
    if(!hasLocalBudgetData()){
     restoreSupabaseBackup(row.backup_data);
