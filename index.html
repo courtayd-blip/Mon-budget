@@ -126,6 +126,23 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(max-width:560px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+<style id="apple-premium-layout-2026">
+/* Mon Budget — barre de navigation flottante et dashboard en grille */
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+.app{max-width:1040px!important;padding:20px 20px calc(110px + env(safe-area-inset-bottom))!important}
+.app-header{margin-bottom:16px!important}
+nav.tabs{position:fixed!important;z-index:60!important;left:50%!important;transform:translateX(-50%)!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:min(620px,calc(100% - 24px))!important;display:flex!important;justify-content:space-around!important;gap:5px!important;padding:8px!important;border:1px solid #e5e5ea!important;border-radius:22px!important;background:#ffffffed!important;box-shadow:0 10px 34px #00000012!important;backdrop-filter:blur(22px)!important}
+nav.tabs button{flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:8px 5px!important;border:0!important;border-radius:15px!important;background:transparent!important;color:#77777f!important;font-size:11px!important}
+nav.tabs button span{font-size:20px!important;line-height:1.1!important}
+nav.tabs button.active{background:#007aff!important;color:#fff!important;box-shadow:0 4px 12px #007aff25!important}
+#dashboard .hero{border-radius:27px!important;padding:27px!important;min-height:190px!important}
+#dashboard .stats{gap:13px!important}
+#dashboard .stat{border-radius:19px!important;padding:18px!important}
+#dashboard .panel{border-radius:21px!important;padding:19px!important}
+#dashboard h2{font-size:23px!important;letter-spacing:-.6px!important}
+@media(min-width:760px){#dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.app{padding-left:30px!important;padding-right:30px!important}}
+@media(max-width:520px){.app{padding:14px 14px calc(100px + env(safe-area-inset-bottom))!important}nav.tabs{width:calc(100% - 16px)!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;padding:6px!important}nav.tabs button{font-size:10px!important;padding:8px 2px!important}#dashboard .hero{padding:22px!important;min-height:170px!important}}
+</style>
 </head>
 <body>
 <div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" autocomplete="off" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
