@@ -202,3 +202,21 @@ dialog{background:transparent}dialog::backdrop{background:#020817d9}
 .bill-head{color:#9aacc8;border-bottom-color:#263b5d}
 footer{color:#7186a6}
 @media(prefers-color-scheme:light){/* Le thème bleu nuit reste volontairement fixe. */}
+
+
+/* Refonte visuelle lagon — Mon Budget */
+:root{--ink:#eafaf8;--muted:#a2c2c8;--line:#285365;--paper:#071c29;--white:#103243;--navy:#0b3445;--blue:#24b6b0;--blue-soft:#164b55;--teal:#5be3d2;--teal-soft:#164d4d;--shadow:0 16px 38px rgba(0,10,18,.34);--radius:22px}
+body{background:radial-gradient(ellipse at 12% 0%,#17616b55,transparent 36%),linear-gradient(150deg,#061925,#0a2b3b 60%,#061925)!important;color:var(--ink)}
+header,.app-header,.topbar{background:linear-gradient(115deg,#0b3445,#0e5960)!important;color:#effffc!important;border-bottom:1px solid #70e7d944;box-shadow:0 12px 32px #00131b66}
+.card,.panel,.modal,.sheet,.summary-card,.budget-card,.category-card,.content-card{background:linear-gradient(145deg,#123b4b,#0b2939)!important;color:#effffc!important;border:1px solid #69d9d333!important;border-radius:22px!important;box-shadow:var(--shadow)!important}
+h1,h2,h3,.title{color:#effffc}
+p,.muted,.subtitle,.hint{color:#a7c7cd}
+button,.btn{border-radius:14px;transition:transform .18s,filter .18s,box-shadow .18s}
+button:active,.btn:active{transform:scale(.98)}
+button.primary,.btn-primary,.primary,.save-btn,.add-btn{background:linear-gradient(110deg,#27b7aa,#66ead6)!important;color:#042a31!important;border:0!important;box-shadow:0 8px 22px #28c7b544}
+input,select,textarea{background:#061f2d!important;color:#effffc!important;border:1px solid #4d8991!important;border-radius:13px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid #62e8d7;outline-offset:1px}
+nav,.tabs,.bottom-nav{background:#082635!important;border-color:#285365!important}
+nav button,.tabs button{color:#b7d5d8}
+nav button.active,.tabs button.active{background:linear-gradient(110deg,#1d8d8c,#27b6aa)!important;color:#042a31!important}
+
