@@ -126,6 +126,15 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(max-width:560px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+
+<style id="payment-edit-reorder-style">
+#paymentsList .item{grid-template-columns:24px minmax(0,1fr) auto!important;gap:8px!important}
+#paymentsList .payment-actions{grid-column:2/4;display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:-3px}
+#paymentsList .payment-actions .iconbtn{width:32px!important;height:30px!important;min-width:32px;padding:0;border-radius:10px;font-size:15px}
+#paymentsList .payment-actions .payment-edit{color:#8cebd0}
+#paymentsList .payment-actions button:disabled{opacity:.28;cursor:default}
+@media(min-width:560px){#paymentsList .item{grid-template-columns:24px minmax(0,1fr) auto auto!important}#paymentsList .payment-actions{grid-column:auto;margin:0}#paymentsList .payment-actions .iconbtn{width:30px!important;height:30px!important}}
+</style>
 </head>
 <body>
 <div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" autocomplete="off" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
@@ -212,6 +221,37 @@ function addMissingRecurringPayments(monthData){
  if(!Array.isArray(monthData.payments))monthData.payments=[];
  recurringPayments.forEach(p=>{if(!monthData.payments.some(x=>paymentKey(x)===paymentKey(p)))monthData.payments.push({name:p.name,amount:p.amount,paid:false})});
 }
+
+function reorderRecurringFromCurrent(){
+ const orderedKeys=data.payments.map(paymentKey),rank=new Map(orderedKeys.map((key,i)=>[key,i]));
+ recurringPayments.sort((a,b)=>(rank.get(paymentKey(a))??9999)-(rank.get(paymentKey(b))??9999));
+ Object.values(importedMonths||{}).forEach(month=>{if(Array.isArray(month.payments))month.payments.sort((a,b)=>(rank.get(paymentKey(a))??9999)-(rank.get(paymentKey(b))??9999))});
+ saveRecurringPayments();localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths));
+}
+function movePayment(index,delta){
+ const target=index+delta;if(target<0||target>=data.payments.length)return;
+ [data.payments[index],data.payments[target]]=[data.payments[target],data.payments[index]];
+ reorderRecurringFromCurrent();save();
+}
+function editPaymentAmount(index){
+ const payment=data.payments[index];if(!payment)return;
+ const entered=prompt('Nouveau montant pour '+payment.name+' (€) :',String(payment.amount));
+ if(entered===null)return;
+ const value=Number(String(entered).replace(',','.'));
+ if(!Number.isFinite(value)||value<0){toast('Montant invalide');return}
+ const oldKey=paymentKey(payment);
+ payment.amount=value;
+ recurringPayments.forEach(p=>{if(paymentKey(p)===oldKey)p.amount=value});
+ const updateMonths=month=>{if(Array.isArray(month?.payments))month.payments.forEach(p=>{if(paymentKey(p)===oldKey)p.amount=value})};
+ updateMonths(data);Object.values(importedMonths||{}).forEach(updateMonths);
+ saveRecurringPayments();save();toast('Montant mis à jour pour les prochains mois');
+}
+function moveAripaFirst(){
+ const moveFirst=list=>{if(!Array.isArray(list))return;const i=list.findIndex(p=>String(p.name||'').toLocaleUpperCase('fr-FR').includes('ARIPA'));if(i>0)list.unshift(list.splice(i,1)[0])};
+ moveFirst(recurringPayments);moveFirst(data.payments);Object.values(importedMonths||{}).forEach(m=>moveFirst(m?.payments));
+ saveRecurringPayments();localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths));
+}
+moveAripaFirst();
 function pleasureBalance(){return pleasureAccount.transfers.reduce((s,x)=>s+num(x.amount),0)}
 function spent(){return data.expenses.reduce((s,x)=>s+num(x.amount),0)}
 function pleasureTransfersThisMonth(){const month=data.month||new Date().toISOString().slice(0,7);return pleasureAccount.transfers.filter(x=>(x.date||'').slice(0,7)===month).reduce((s,x)=>s+num(x.amount),0)}
@@ -311,7 +351,7 @@ function render(){
  $('remaining').textContent=money(remaining());$('spent').textContent=money(spent());$('pleasureDisplay').textContent=data.pleasure===''?'—':money(data.pleasure);$('pleasureBalance').textContent=money(pleasureBalance());const savingsBeforeReserve=remaining();$('savingsPossible').textContent=money(Math.max(0,savingsBeforeReserve-num(data.goal)));$('savingsBeforeReserve').textContent=money(savingsBeforeReserve);$('savingsReserve').textContent=money(num(data.goal));
  $('progressBar').style.width=Math.min(100,num(data.budget)?(spent()+pleasureTransfersThisMonth())/num(data.budget)*100:0)+'%';$('spentCaption').textContent=money(spent())+' dépensé · '+money(pleasureTransfersThisMonth())+' plaisir';$('availableCaption').textContent=money(remaining())+' disponible';$('expenseTotal').textContent=money(spent());$('expenseRemaining').textContent=money(remaining());
  const tl=$('pleasureTransfersList');tl.innerHTML=pleasureAccount.transfers.length?'':'<div class="empty">Aucun versement enregistré.</div>';pleasureAccount.transfers.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(x=>{const d=document.createElement('div');d.className='item';d.innerHTML='<div class="itemmain"><div class="itemname">Versement compte plaisirs</div><div class="itemsub">'+(x.date?new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR'):'')+'</div></div><div class="itemamount">'+money(x.amount)+'</div><button class="iconbtn" style="width:34px;height:34px">×</button>';d.querySelector('button').onclick=()=>{if(confirm('Supprimer ce versement ?')){pleasureAccount.transfers=pleasureAccount.transfers.filter(y=>y.id!==x.id);savePleasureAccount()}};tl.append(d)});
- $('paymentsList').innerHTML=data.payments.length?'':'<div class="empty">Aucun prélèvement ajouté pour le moment.</div>';data.payments.forEach((p,i)=>{const d=document.createElement('div');d.className='item '+(p.paid?'paid':'');d.innerHTML='<input class="check" type="checkbox" '+(p.paid?'checked':'')+' aria-label="Prélèvement payé"><div class="itemmain"><div class="itemname"></div><div class="itemsub">'+(p.paid?'Payé':'À payer')+'</div></div><div class="itemamount">'+money(p.amount)+'</div><button class="iconbtn" style="width:34px;height:34px">×</button>';d.querySelector('.itemname').textContent=p.name;d.querySelector('input').onchange=e=>{data.payments[i].paid=e.target.checked;save()};d.querySelector('button').onclick=()=>{if(confirm('Supprimer ce prélèvement du mois actuel et des prochains mois ?')){const key=paymentKey(p);data.payments.splice(i,1);recurringPayments=recurringPayments.filter(x=>paymentKey(x)!==key);saveRecurringPayments();save()}};$('paymentsList').append(d)});
+ $('paymentsList').innerHTML=data.payments.length?'':'<div class="empty">Aucun prélèvement ajouté pour le moment.</div>';data.payments.forEach((p,i)=>{const d=document.createElement('div');d.className='item '+(p.paid?'paid':'');d.innerHTML='<input class="check" type="checkbox" '+(p.paid?'checked':'')+' aria-label="Prélèvement payé"><div class="itemmain"><div class="itemname"></div><div class="itemsub">'+(p.paid?'Payé':'À payer')+'</div></div><div class="itemamount">'+money(p.amount)+'</div><div class="payment-actions"><button class="iconbtn payment-edit" type="button" aria-label="Modifier le montant" title="Modifier le montant">✎</button><button class="iconbtn payment-up" type="button" aria-label="Monter" title="Monter" '+(i===0?'disabled':'')+'>↑</button><button class="iconbtn payment-down" type="button" aria-label="Descendre" title="Descendre" '+(i===data.payments.length-1?'disabled':'')+'>↓</button><button class="iconbtn payment-delete" type="button" aria-label="Supprimer" title="Supprimer">×</button></div>';d.querySelector('.itemname').textContent=p.name;d.querySelector('input.check').onchange=e=>{data.payments[i].paid=e.target.checked;save()};d.querySelector('.payment-edit').onclick=()=>editPaymentAmount(i);d.querySelector('.payment-up').onclick=()=>movePayment(i,-1);d.querySelector('.payment-down').onclick=()=>movePayment(i,1);d.querySelector('.payment-delete').onclick=()=>{if(confirm('Supprimer ce prélèvement du mois actuel et des prochains mois ?')){const key=paymentKey(p);data.payments.splice(i,1);recurringPayments=recurringPayments.filter(x=>paymentKey(x)!==key);saveRecurringPayments();save()}};$('paymentsList').append(d)});
  $('expensesList').innerHTML=data.expenses.length?'':'<div class="empty">Aucune dépense enregistrée.</div>';data.expenses.slice().sort((a,b)=>{const da=Number(a.createdAt)||(a.dateISO?new Date(a.dateISO+'T12:00:00').getTime():parseFrenchDate(a.date).getTime()),db=Number(b.createdAt)||(b.dateISO?new Date(b.dateISO+'T12:00:00').getTime():parseFrenchDate(b.date).getTime());return db-da}).forEach(x=>{const d=document.createElement('div');d.className='item';d.innerHTML='<div class="itemmain"><div class="itemname"></div><div class="itemsub">'+(x.date||'')+(x.time?' · '+x.time:'')+'</div></div><div class="itemamount">'+money(x.amount)+'</div><button class="iconbtn" style="width:34px;height:34px">×</button>';d.querySelector('.itemname').textContent=x.name||x.detail||'Dépense';d.querySelector('button').onclick=()=>{if(confirm('Supprimer cette dépense ?')){const index=data.expenses.indexOf(x);if(index!==-1)data.expenses.splice(index,1);save()}};$('expensesList').append(d)});
  const groups={};data.expenses.forEach(x=>{const dt=x.dateISO?new Date(x.dateISO+'T12:00:00'):parseFrenchDate(x.date),key=isoWeekKey(dt);if(!groups[key])groups[key]={label:weekLabel(dt),total:0,count:0};groups[key].total+=num(x.amount);groups[key].count++});
  const mv=data.month||new Date().toISOString().slice(0,7),parts=mv.split('-').map(Number),first=new Date(parts[0],parts[1]-1,1,12),last=new Date(parts[0],parts[1],0,12);const firstMonday=new Date(first);firstMonday.setDate(first.getDate()-((first.getDay()+6)%7));
