@@ -733,19 +733,24 @@ $('unlockBtn').onclick=()=>{if($('unlockPin').value===localStorage.getItem(PIN_K
 const todayLocal=new Date(),currentMonthKey=todayLocal.getFullYear()+'-'+String(todayLocal.getMonth()+1).padStart(2,'0');
 if(data.month!==currentMonthKey)switchMonth(currentMonthKey);
 render();checkLock();
-window.addEventListener('load',()=>{
+window.addEventListener('load',async()=>{
  if('serviceWorker'in navigator){
- let refreshing=false;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;location.reload()});
- const checkBudgetUpdate=()=>navigator.serviceWorker.getRegistration().then(reg=>reg&&reg.update()).catch(()=>{});
- window.addEventListener('load',async()=>{try{
-  const reg=await navigator.serviceWorker.register('./sw.js?v=39',{updateViaCache:'none'});
-  await reg.update();
-  window.addEventListener('focus',()=>reg.update().catch(()=>{}));
-  window.addEventListener('pageshow',()=>reg.update().catch(()=>{}));
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
- }catch(e){console.warn('Mise à jour automatique indisponible',e)}});
-}
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   if(refreshing)return;
+   refreshing=true;
+   location.reload();
+  });
+  try{
+   // Enregistrement direct au chargement : ne pas imbriquer un second événement "load".
+   const reg=await navigator.serviceWorker.register('./sw.js?v=41',{updateViaCache:'none'});
+   await reg.update();
+   const checkUpdate=()=>reg.update().catch(error=>console.warn('Contrôle de mise à jour :',error));
+   window.addEventListener('focus',checkUpdate);
+   window.addEventListener('pageshow',checkUpdate);
+   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+  }catch(e){console.warn('Mise à jour automatique indisponible',e)}
+ }
  initSupabaseBackup().catch(e=>{console.error(e);supabaseStatus('Initialisation Supabase impossible : '+e.message)});
 });
 window.addEventListener('online',()=>{if(supabaseUser&&localStorage.getItem(SUPABASE_PENDING_KEY))uploadSupabaseBackup()});
