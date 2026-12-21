@@ -169,6 +169,25 @@ body{background:radial-gradient(ellipse at 12% -10%,#593247 0,transparent 36%),r
 .panel,.stat{border-color:#9b654d!important}
 .field input:focus,.field select:focus{border-color:#ffd09b!important;box-shadow:0 0 0 3px #ffd09b22!important}
 </style>
+
+<style id="budget-amber-final-v3">
+/* Harmonisation complète ambre/cuivre avec la tuile du tableau de bord */
+:root{--teal:#ffd09b!important;--teal2:#ffe5c5!important;--ok:#ffd09b!important;--line:#815b50!important}
+body{background:radial-gradient(ellipse at 12% -10%,#593247 0,transparent 36%),radial-gradient(ellipse at 95% 35%,#70452c 0,transparent 40%),linear-gradient(145deg,#211923,#35232c 55%,#071725)!important}
+header,.hero{background:linear-gradient(135deg,#70452c 0%,#c8794f 48%,#593247 100%)!important;border-color:#ffd09b!important}
+header .logo,.logo{background:linear-gradient(145deg,#ffe5c5,#ffd09b 65%,#c8794f)!important;color:#39251e!important;box-shadow:0 6px 18px #c8794f55!important}
+.hero:after{background:#ffd09b26!important;border-color:#ffe5c533!important}
+.panel,.stat{border-color:#9b654d!important}
+.tabs{border-color:#815b50!important}
+.tabs button.active{background:linear-gradient(135deg,#a85f3e,#d99a68)!important;border:1px solid #ffd09b!important;color:#fff8ef!important;box-shadow:0 7px 20px #c8794f44,inset 0 1px 0 #ffffff45!important}
+.btn:not(.secondary):not(.danger),button.active,.btn.primary{background:linear-gradient(135deg,#ffe5c5,#ffd09b)!important;border-color:#ffd09b!important;color:#39251e!important;box-shadow:0 5px 15px #c8794f44!important}
+.field input:focus,.field select:focus,input:focus,select:focus{border-color:#ffd09b!important;box-shadow:0 0 0 3px #ffd09b22!important}
+.check{accent-color:#c8794f!important}
+.progress>i,.progress i,.progress-bar{background:linear-gradient(90deg,#c8794f,#ffd09b)!important}
+.badge{background:#593247!important;color:#ffe5c5!important;border-color:#9b654d!important}
+.chart-column .bar-fill,.month-bar-fill{background:linear-gradient(180deg,#ffe5c5,#c8794f)!important}
+.category-dot{box-shadow:0 0 10px currentColor}
+</style>
 </head>
 <body>
 <div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" autocomplete="off" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
