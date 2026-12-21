@@ -249,7 +249,7 @@ function editPaymentAmount(index){
 function moveAripaFirst(){
  const moveFirst=list=>{if(!Array.isArray(list))return;const i=list.findIndex(p=>String(p.name||'').toLocaleUpperCase('fr-FR').includes('ARIPA'));if(i>0)list.unshift(list.splice(i,1)[0])};
  moveFirst(recurringPayments);moveFirst(data.payments);Object.values(importedMonths||{}).forEach(m=>moveFirst(m?.payments));
- saveRecurringPayments();localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths));
+ saveRecurringPayments();localStorage.setItem(ARCHIVE_KEY,JSON.stringify(importedMonths));localStorage.setItem(KEY,JSON.stringify(data));
 }
 moveAripaFirst();
 function pleasureBalance(){return pleasureAccount.transfers.reduce((s,x)=>s+num(x.amount),0)}
