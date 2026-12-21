@@ -447,7 +447,7 @@ async function handleSupabaseUser(user){
  supabaseHandledUser=user.id;
  supabaseUser=user;
  setSupabaseUi(user);
- if(Notification?.permission==='granted')registerBudgetPush().catch(console.error);
+ if('Notification'in window&&Notification.permission==='granted')registerBudgetPush().catch(console.error);
  supabaseStatus('Compte connecté. Vérification de la synchronisation…');
  try{
   const {data:row,error}=await supabaseClient.from('budget_backups')
