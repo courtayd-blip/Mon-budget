@@ -126,59 +126,6 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(max-width:560px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
-<style id="apple-premium-layout-2026">
-/* Mon Budget — barre de navigation flottante et dashboard en grille */
-body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
-.app{max-width:1040px!important;padding:20px 20px calc(110px + env(safe-area-inset-bottom))!important}
-.app-header{margin-bottom:16px!important}
-nav.tabs{position:fixed!important;z-index:60!important;left:50%!important;transform:translateX(-50%)!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:min(620px,calc(100% - 24px))!important;display:flex!important;justify-content:space-around!important;gap:5px!important;padding:8px!important;border:1px solid #e5e5ea!important;border-radius:22px!important;background:#ffffffed!important;box-shadow:0 10px 34px #00000012!important;backdrop-filter:blur(22px)!important}
-nav.tabs button{flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:8px 5px!important;border:0!important;border-radius:15px!important;background:transparent!important;color:#77777f!important;font-size:11px!important}
-nav.tabs button span{font-size:20px!important;line-height:1.1!important}
-nav.tabs button.active{background:#007aff!important;color:#fff!important;box-shadow:0 4px 12px #007aff25!important}
-#dashboard .hero{border-radius:27px!important;padding:27px!important;min-height:190px!important}
-#dashboard .stats{gap:13px!important}
-#dashboard .stat{border-radius:19px!important;padding:18px!important}
-#dashboard .panel{border-radius:21px!important;padding:19px!important}
-#dashboard h2{font-size:23px!important;letter-spacing:-.6px!important}
-@media(min-width:760px){#dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.app{padding-left:30px!important;padding-right:30px!important}}
-@media(max-width:520px){.app{padding:14px 14px calc(100px + env(safe-area-inset-bottom))!important}nav.tabs{width:calc(100% - 16px)!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;padding:6px!important}nav.tabs button{font-size:10px!important;padding:8px 2px!important}#dashboard .hero{padding:22px!important;min-height:170px!important}}
-</style>
-
-<style id="apple-premium-complete-2026">
-:root{color-scheme:light;--ap-bg:#f5f6fa;--ap-card:#fff;--ap-ink:#17191f;--ap-muted:#777d89;--ap-line:#e7e9ef;--ap-blue:#087cff;--ap-blue-soft:#eaf3ff;--ap-shadow:0 10px 32px rgba(20,35,65,.065);--ap-radius:23px}
-*{box-sizing:border-box}
-html,body{background:var(--ap-bg)!important;color:var(--ap-ink)!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif!important;letter-spacing:-.012em}
-body{min-height:100vh!important}
-.app{max-width:1120px!important;margin:0 auto!important;padding:18px 22px 120px!important}
-#lock{background:#f5f6fa!important}
-.lockbox{background:#fff!important;color:var(--ap-ink)!important;border:1px solid var(--ap-line)!important;border-radius:28px!important;box-shadow:0 18px 55px #17243b12!important}
-.lockbox h2{color:var(--ap-ink)!important}
-header.app-header{background:transparent!important;color:var(--ap-ink)!important;margin:0 0 18px!important;padding:18px 4px!important;box-shadow:none!important}
-header .brand h1{color:var(--ap-ink)!important;font-size:clamp(28px,4vw,38px)!important;letter-spacing:-.06em!important;font-weight:800!important}
-header .brand small{color:var(--ap-muted)!important}
-.logo{background:#087cff!important;color:#fff!important;border-radius:16px!important;box-shadow:0 7px 18px #087cff30!important}
-nav.tabs{position:sticky!important;top:10px!important;z-index:25!important;display:flex!important;justify-content:center!important;gap:6px!important;width:max-content!important;max-width:100%!important;margin:0 auto 25px!important;padding:7px!important;background:#ffffffdf!important;border:1px solid var(--ap-line)!important;border-radius:18px!important;box-shadow:0 8px 26px #17243b0c!important;backdrop-filter:blur(20px)}
-nav.tabs button{background:transparent!important;color:#69717e!important;border:0!important;border-radius:12px!important;padding:11px 17px!important;font-weight:650!important}
-nav.tabs button.active{background:#087cff!important;color:#fff!important;box-shadow:0 5px 13px #087cff30!important}
-.panel,.card,.lockbox,.view>.panel,.premium-chart{background:#fff!important;color:var(--ap-ink)!important;border:1px solid var(--ap-line)!important;border-radius:var(--ap-radius)!important;box-shadow:var(--ap-shadow)!important}
-.panel{padding:22px!important}
-h1,h2,h3{color:var(--ap-ink)!important;letter-spacing:-.045em!important}
-h2{font-size:clamp(22px,3vw,30px)!important;font-weight:770!important}
-p,.muted,.small,small{color:var(--ap-muted)}
-button,.btn{border-radius:14px!important;font-weight:650!important;transition:transform .18s ease,box-shadow .18s ease!important}
-button.btn,.btn:not(.secondary),.btn.primary{background:#087cff!important;color:#fff!important;border:0!important;box-shadow:0 7px 18px #087cff24!important}
-button.secondary,.btn.secondary{background:#f1f3f7!important;color:#303642!important;border:1px solid #e8eaf0!important;box-shadow:none!important}
-button.danger,.btn.danger{background:#fff0f0!important;color:#c43b45!important;border:1px solid #ffe0e0!important}
-input,select,textarea,.field{background:#fff!important;color:#17191f!important;border:1px solid #dfe3eb!important;border-radius:13px!important}
-input:focus,select:focus,textarea:focus{outline:3px solid #087cff20!important;border-color:#087cff!important}
-.badge{background:#eaf3ff!important;color:#087cff!important;border:0!important}
-.teal,.positive{color:#087cff!important}
-#quickExpensePanel{background:linear-gradient(145deg,#fff,#f8fbff)!important;border:1px solid #dceaff!important}
-#savingsPossible{color:#087cff!important}
-.notice{background:#f5f8fd!important;border:1px solid #e8edf5!important;color:#69717e!important;border-radius:13px!important;padding:12px!important}
-@media(max-width:650px){.app{padding:12px 14px 120px!important}nav.tabs{position:fixed!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;left:10px!important;right:10px!important;width:auto!important;margin:0!important;justify-content:space-around!important}nav.tabs button{padding:10px 9px!important;font-size:12px!important}nav.tabs button span{display:block;font-size:17px!important}.panel{padding:17px!important}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-</style>
 </head>
 <body>
 <div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" autocomplete="off" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
