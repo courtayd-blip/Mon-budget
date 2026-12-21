@@ -165,6 +165,12 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 <p id="supabaseAccount" class="small muted hidden"></p>
 <button class="btn secondary full hidden" id="supabaseSignOut">Se déconnecter</button>
 <p id="supabaseStatus" class="small muted" role="status">Supabase n’est pas encore connecté.</p>
+<div class="panel" style="margin-top:14px">
+ <h3>Notifications sur ce téléphone</h3>
+ <p class="small muted">Active les alertes Push pour recevoir les notifications de Mon Budget même lorsque l’application est fermée.</p>
+ <p id="budgetPushStatus" class="small muted" role="status">Vérification des notifications…</p>
+ <div class="actions"><button class="btn" id="budgetPushEnable" type="button">🔔 Activer les notifications</button><button class="btn secondary" id="budgetPushTest" type="button">Tester</button></div>
+</div>
 <button class="btn secondary full hidden" id="restoreCloudBtn">Restaurer la sauvegarde en ligne</button>
 <button class="btn secondary full hidden" id="checkCloudBtn">Vérifier la sauvegarde en ligne</button>
 <p id="cloudCheckResult" class="small muted" role="status"></p>
@@ -441,6 +447,7 @@ async function handleSupabaseUser(user){
  supabaseHandledUser=user.id;
  supabaseUser=user;
  setSupabaseUi(user);
+ if(Notification?.permission==='granted')registerBudgetPush().catch(console.error);
  supabaseStatus('Compte connecté. Vérification de la synchronisation…');
  try{
   const {data:row,error}=await supabaseClient.from('budget_backups')
@@ -490,6 +497,41 @@ async function handleSupabaseUser(user){
   supabaseStatus('Connexion réussie, mais lecture de la sauvegarde impossible : '+(e.message||'erreur'));
  }
 }
+
+const BUDGET_PUSH_FUNCTION='mon-budget-notifications';
+function budgetPushStatus(message){const el=document.getElementById('budgetPushStatus');if(el)el.textContent=message;}
+function budgetUrlBase64ToUint8Array(value){const padding='='.repeat((4-value.length%4)%4);const base=(value+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base);return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+async function registerBudgetPush(){
+ if(!supabaseClient||!supabaseUser){budgetPushStatus('Connecte-toi à Supabase avant d’activer les notifications.');return false;}
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){budgetPushStatus('Les notifications Push ne sont pas prises en charge sur ce navigateur.');return false;}
+ if(Notification.permission==='denied'){budgetPushStatus('Les notifications sont bloquées dans les paramètres Android. Autorise-les pour Mon Budget.');return false;}
+ const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+ if(permission!=='granted'){budgetPushStatus('Autorisation des notifications non accordée.');return false;}
+ try{
+  const {data:config,error:configError}=await supabaseClient.functions.invoke(BUDGET_PUSH_FUNCTION,{body:{action:'config'}});
+  if(configError)throw configError;
+  if(!config?.publicKey)throw new Error(config?.error||'Clé Push publique indisponible.');
+  const registration=await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:budgetUrlBase64ToUint8Array(config.publicKey)});
+  const {data,error}=await supabaseClient.functions.invoke(BUDGET_PUSH_FUNCTION,{body:{action:'subscribe',subscription:subscription.toJSON()}});
+  if(error)throw error;
+  if(data?.success!==true)throw new Error(data?.error||'Enregistrement Push non confirmé.');
+  budgetPushStatus('Notifications activées sur cet appareil.');
+  return true;
+ }catch(error){console.error('Mon Budget Push:',error);budgetPushStatus('Activation impossible : '+(error.message||'erreur serveur'));return false;}
+}
+async function testBudgetPush(){
+ if(!supabaseClient||!supabaseUser){budgetPushStatus('Connecte-toi à Supabase avant le test.');return;}
+ try{
+  const {data,error}=await supabaseClient.functions.invoke(BUDGET_PUSH_FUNCTION,{body:{action:'test'}});
+  if(error)throw error;
+  budgetPushStatus(data?.sent>0?'Notification test envoyée.':(data?.message||'Aucune notification envoyée. Active d’abord les notifications.'));
+ }catch(error){console.error(error);budgetPushStatus('Test impossible : '+(error.message||'erreur serveur'));}
+}
+document.getElementById('budgetPushEnable')?.addEventListener('click',registerBudgetPush);
+document.getElementById('budgetPushTest')?.addEventListener('click',testBudgetPush);
+
 async function initSupabaseBackup(){
  if(!window.supabase?.createClient){
   supabaseStatus('Le service Supabase ne s’est pas chargé. Recharge la page et réessaie.');
