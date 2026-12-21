@@ -128,12 +128,14 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 </style>
 
 <style id="payment-edit-reorder-style">
-#paymentsList .item{grid-template-columns:24px minmax(0,1fr) auto!important;gap:8px!important}
-#paymentsList .payment-actions{grid-column:2/4;display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:-3px}
-#paymentsList .payment-actions .iconbtn{width:32px!important;height:30px!important;min-width:32px;padding:0;border-radius:10px;font-size:15px}
-#paymentsList .payment-actions .payment-edit{color:#8cebd0}
+#paymentsList .item{display:grid!important;grid-template-columns:24px minmax(0,1fr) auto!important;align-items:center!important;gap:7px 8px!important}
+#paymentsList .payment-actions{grid-column:2/4;display:flex!important;align-items:center;justify-content:flex-end;gap:6px;margin:0!important}
+#paymentsList .payment-actions .iconbtn{display:grid!important;place-items:center;width:34px!important;height:32px!important;min-width:34px;padding:0!important;border-radius:10px;font-size:16px!important;line-height:1}
+#paymentsList .payment-actions .payment-edit{color:#8cebd0;border-color:#4b9d91}
 #paymentsList .payment-actions button:disabled{opacity:.28;cursor:default}
-@media(min-width:560px){#paymentsList .item{grid-template-columns:24px minmax(0,1fr) auto auto!important}#paymentsList .payment-actions{grid-column:auto;margin:0}#paymentsList .payment-actions .iconbtn{width:30px!important;height:30px!important}}
+#paymentsList .item .itemmain{min-width:0}
+#paymentsList .item .itemamount{white-space:nowrap}
+@media(min-width:560px){#paymentsList .item{grid-template-columns:24px minmax(0,1fr) auto auto!important}#paymentsList .payment-actions{grid-column:auto}}
 </style>
 </head>
 <body>
