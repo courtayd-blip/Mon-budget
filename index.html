@@ -209,6 +209,32 @@ header .logo,.logo{background:linear-gradient(145deg,#ffe5c5,#ffd09b 65%,#c8794f
 }
 </style>
 
+
+<style id="budget-action-text-crisp-v2">
+/* Évite le flou causé par les transformations/animations 3D sur le texte */
+#addExpense,#addPleasureTransfer{
+  transform:none!important;
+  -webkit-transform:none!important;
+  filter:none!important;
+  text-shadow:none!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:15px!important;
+  font-weight:700!important;
+  letter-spacing:0!important;
+  line-height:1.35!important;
+  -webkit-font-smoothing:subpixel-antialiased!important;
+  text-rendering:geometricPrecision;
+  transition:background .15s ease,border-color .15s ease!important;
+  backface-visibility:visible!important;
+  -webkit-backface-visibility:visible!important;
+}
+#addExpense:active,#addPleasureTransfer:active{
+  transform:none!important;
+  -webkit-transform:none!important;
+  filter:none!important;
+}
+</style>
+
 </head>
 <body>
 <div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" autocomplete="off" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
