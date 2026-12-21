@@ -134,5 +134,5 @@ $("restore-file").onchange=async e=>{
 };
 function lockIfNeeded(){if(!pinHash || localStorage.getItem(PINENABLED)==="false")return;$("lock").classList.remove("hidden")}
 $("unlock-btn").onclick=async()=>{let p=$("pin-entry").value;if(await hashPin(p)!==pinHash){$("lock-msg").textContent="Code incorrect.";return}$("lock").classList.add("hidden");$("pin-entry").value=""};
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+// Le service worker est enregistré et mis à jour depuis index.html.
 render();lockIfNeeded();checkBackupReminder();setInterval(checkBackupReminder,30000);
