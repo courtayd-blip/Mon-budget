@@ -160,6 +160,14 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 }
 #paymentsList .payment-actions .payment-delete:active{background:linear-gradient(145deg,#7a3041,#4b202e)!important}
 </style>
+<style id="ecosystem-theme-budget-v1">
+:root{--teal:#55e6a1;--teal2:#baffd8;--ok:#55e6a1}
+body{background:radial-gradient(ellipse at 12% -10%,#07543f 0,transparent 36%),radial-gradient(ellipse at 95% 35%,#064b3d 0,transparent 40%),linear-gradient(145deg,#061b1b,#0a3029 55%,#071725)!important}
+.hero{background:linear-gradient(135deg,#0d493b 0%,#126047 48%,#102b30 100%)!important;border-color:#348c68!important}
+.btn:not(.secondary):not(.danger){background:linear-gradient(135deg,#baffd8,#55e6a1)!important;box-shadow:0 5px 15px #1bc77b33!important}
+.panel,.stat{border-color:#286b56!important}
+.field input:focus,.field select:focus{border-color:#55e6a1!important;box-shadow:0 0 0 3px #55e6a122!important}
+</style>
 </head>
 <body>
 <div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" autocomplete="off" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
