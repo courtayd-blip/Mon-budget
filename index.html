@@ -137,6 +137,29 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 #paymentsList .item .itemamount{white-space:nowrap}
 @media(min-width:560px){#paymentsList .item{grid-template-columns:24px minmax(0,1fr) auto auto!important}#paymentsList .payment-actions{grid-column:auto}}
 </style>
+<style id="payment-action-colors-v1">
+/* Actions des prélèvements : couleurs dédiées, compactes et lisibles */
+#paymentsList .payment-actions .payment-edit{
+ color:#72f0d7!important;
+ border-color:#28bda9!important;
+ background:linear-gradient(145deg,#124d50,#0b353f)!important;
+ box-shadow:0 3px 10px #00cbb533,inset 0 1px 0 #ffffff25!important;
+}
+#paymentsList .payment-actions .payment-up,
+#paymentsList .payment-actions .payment-down{
+ color:#83caff!important;
+ border-color:#398bd0!important;
+ background:linear-gradient(145deg,#173f67,#102b49)!important;
+ box-shadow:0 3px 10px #278ce033,inset 0 1px 0 #ffffff25!important;
+}
+#paymentsList .payment-actions .payment-delete{
+ color:#ff858d!important;
+ border-color:#d94b5b!important;
+ background:linear-gradient(145deg,#612b3a,#3c1e2b)!important;
+ box-shadow:0 3px 10px #ff4d6333,inset 0 1px 0 #ffffff25!important;
+}
+#paymentsList .payment-actions .payment-delete:active{background:linear-gradient(145deg,#7a3041,#4b202e)!important}
+</style>
 </head>
 <body>
 <div id="lock"><div class="lockbox"><div class="logo" style="margin:0 auto 12px">€</div><h2 style="margin:0">Mon Budget</h2><p class="muted small">Entre ton code PIN pour continuer.</p><input id="unlockPin" class="field" inputmode="numeric" maxlength="6" type="password" autocomplete="off" placeholder="••••••"><button class="btn full" id="unlockBtn">Déverrouiller</button><p id="lockError" class="negative small"></p></div></div>
