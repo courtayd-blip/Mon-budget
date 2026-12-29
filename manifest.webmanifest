@@ -7,8 +7,14 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#061326",
-  "theme_color": "#087f83",
+  "theme_color": "#ffae22",
   "icons": [
+    {
+      "src": "./icon-budget.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
