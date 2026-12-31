@@ -582,8 +582,11 @@ function markBudgetClosePending(){localStorage.setItem('monBudgetCloudClosePendi
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')markBudgetClosePending()});
 window.addEventListener('pagehide',markBudgetClosePending);
 
+let fuelCloudSyncBusy=false;
 async function syncFuelExpensesFromCloud(user=supabaseUser){
- if(!supabaseClient||!user)return;
+ if(!supabaseClient||!user||fuelCloudSyncBusy)return;
+ fuelCloudSyncBusy=true;
+ try{
  const {data:rows,error}=await supabaseClient.from('fuel_expenses')
   .select('source_id,fill_date,vehicle,fuel_type,liters,amount')
   .eq('user_id',user.id);
@@ -599,7 +602,10 @@ async function syncFuelExpensesFromCloud(user=supabaseUser){
  render();
  scheduleSupabaseBackup();
  supabaseStatus((rows||[]).length+' plein(s) synchronisé(s) depuis Mon Entretien Auto.');
+ }finally{fuelCloudSyncBusy=false}
 }
+window.addEventListener('focus',()=>{if(supabaseUser)syncFuelExpensesFromCloud().catch(e=>console.warn('Carburant:',e))});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&supabaseUser)syncFuelExpensesFromCloud().catch(e=>console.warn('Carburant:',e))});
 
 async function handleSupabaseUser(user){
  if(!user||!supabaseClient)return;
