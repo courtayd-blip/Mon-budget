@@ -581,6 +581,26 @@ function flushSupabaseBackup(){
 function markBudgetClosePending(){localStorage.setItem('monBudgetCloudClosePending_v1',String(Date.now()));flushSupabaseBackup()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')markBudgetClosePending()});
 window.addEventListener('pagehide',markBudgetClosePending);
+
+async function syncFuelExpensesFromCloud(user=supabaseUser){
+ if(!supabaseClient||!user)return;
+ const {data:rows,error}=await supabaseClient.from('fuel_expenses')
+  .select('source_id,fill_date,vehicle,fuel_type,liters,amount')
+  .eq('user_id',user.id);
+ if(error)throw error;
+ const manual=(Array.isArray(data.expenses)?data.expenses:[]).filter(x=>x.source!=='auto-fuel');
+ const linked=(rows||[]).map(r=>({
+  id:'auto-fuel-'+r.source_id,source:'auto-fuel',sourceId:r.source_id,category:'Carburant',
+  name:'Carburant · '+(r.vehicle||'Véhicule')+' · '+(r.fuel_type||'Plein'),
+  amount:Number(r.amount||0),date:r.fill_date,liters:Number(r.liters||0)
+ }));
+ data.expenses=[...manual,...linked];
+ persistBudgetLocally();
+ render();
+ scheduleSupabaseBackup();
+ supabaseStatus((rows||[]).length+' plein(s) synchronisé(s) depuis Mon Entretien Auto.');
+}
+
 async function handleSupabaseUser(user){
  if(!user||!supabaseClient)return;
  if(supabaseHandledUser===user.id)return;
@@ -597,6 +617,7 @@ async function handleSupabaseUser(user){
   if(row&&row.backup_data){
    if(!hasLocalBudgetData()){
     restoreSupabaseBackup(row.backup_data);
+    await syncFuelExpensesFromCloud(user);
     localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(Date.parse(row.updated_at)||Date.now()));
     localStorage.removeItem(SUPABASE_PENDING_KEY);
     supabaseStatus('Sauvegarde en ligne restaurée sur cet appareil.');
@@ -615,16 +636,18 @@ async function handleSupabaseUser(user){
    const localAt=pendingAt||lastSyncAt;
    if(pendingAt&&pendingAt>cloudAt){
     await uploadSupabaseBackup();
+    await syncFuelExpensesFromCloud(user);
     return;
    }
    if(cloudAt>localAt){
     restoreSupabaseBackup(row.backup_data);
+    await syncFuelExpensesFromCloud(user);
     localStorage.setItem(SUPABASE_LAST_SYNC_KEY,String(cloudAt));
     localStorage.removeItem(SUPABASE_PENDING_KEY);
     supabaseStatus('Données récentes récupérées depuis Supabase.');
     return;
    }
-   supabaseStatus('Données synchronisées. Aucune modification à transférer.');
+   await syncFuelExpensesFromCloud(user);
    return;
   }
   if(hasLocalBudgetData()){
@@ -632,6 +655,7 @@ async function handleSupabaseUser(user){
   }else{
    supabaseStatus('Compte connecté. Aucune sauvegarde en ligne pour le moment. Restaure ton fichier de récupération pour créer la première sauvegarde.');
   }
+  await syncFuelExpensesFromCloud(user);
  }catch(e){
   console.error(e);
   supabaseStatus('Connexion réussie, mais lecture de la sauvegarde impossible : '+(e.message||'erreur'));
