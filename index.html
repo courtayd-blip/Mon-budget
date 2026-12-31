@@ -589,18 +589,21 @@ async function syncFuelExpensesFromCloud(user=supabaseUser){
  try{
  const {data:rows,error}=await supabaseClient.from('fuel_expenses')
   .select('source_id,fill_date,vehicle,fuel_type,liters,amount')
-  .eq('user_id',user.id);
+  .eq('user_id',user.id).order('fill_date',{ascending:false});
  if(error)throw error;
+ const previous=(Array.isArray(data.expenses)?data.expenses:[]).filter(x=>x.source==='auto-fuel');
  const manual=(Array.isArray(data.expenses)?data.expenses:[]).filter(x=>x.source!=='auto-fuel');
  const linked=(rows||[]).map(r=>({
   id:'auto-fuel-'+r.source_id,source:'auto-fuel',sourceId:r.source_id,category:'Carburant',
   name:'Carburant · '+(r.vehicle||'Véhicule')+' · '+(r.fuel_type||'Plein'),
   amount:Number(r.amount||0),date:r.fill_date,liters:Number(r.liters||0)
  }));
- data.expenses=[...manual,...linked];
- persistBudgetLocally();
- render();
- scheduleSupabaseBackup();
+ if(JSON.stringify(previous)!==JSON.stringify(linked)){
+  data.expenses=[...manual,...linked];
+  persistBudgetLocally();
+  render();
+  scheduleSupabaseBackup();
+ }
  supabaseStatus((rows||[]).length+' plein(s) synchronisé(s) depuis Mon Entretien Auto.');
  }finally{fuelCloudSyncBusy=false}
 }
